@@ -19,12 +19,34 @@ export default function Login() {
 
     return (
         <>
-            <Head title="Masuk — Inventaris Senjata" />
+            <Head title="Masuk" />
 
-            <div className="min-h-screen w-full bg-[#061219] flex items-center justify-center p-4 sm:p-8">
+            {/* Outer Atmospheric Backdrop */}
+            <div className="relative min-h-screen w-full overflow-hidden flex items-center justify-center p-4 sm:p-8 bg-[#0A1922]">
+                {/* Soft Blurred Hero Mirror Behind Card */}
+                <div
+                    className="absolute inset-0 scale-110 pointer-events-none opacity-45"
+                    style={{
+                        backgroundImage: "url('/images/login-hero.jpg')",
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        filter: 'blur(38px) saturate(0.75)',
+                    }}
+                />
+                {/* Subtle Tactical Dot-Grid Texture */}
+                <div
+                    className="absolute inset-0 pointer-events-none opacity-25"
+                    style={{
+                        backgroundImage: 'radial-gradient(#9BBBD4 1px, transparent 1px)',
+                        backgroundSize: '22px 22px',
+                    }}
+                />
+                {/* Moody Dark Tint */}
+                <div className="absolute inset-0 pointer-events-none bg-[#06131B]/55" />
+
                 {/* Main Login Card with Hero Artwork */}
                 <div
-                    className="relative w-full max-w-[1120px] min-h-[600px] sm:min-h-[640px] rounded-[20px] overflow-hidden border border-[#264D5E]/60 shadow-2xl flex items-center"
+                    className="relative z-10 w-full max-w-[1120px] min-h-[600px] sm:min-h-[640px] rounded-[22px] overflow-hidden border border-[#9BBBD4]/20 shadow-[0_32px_80px_rgba(0,0,0,0.65)] flex items-center"
                     style={{
                         backgroundColor: '#050E14',
                         backgroundImage: "url('/images/login-hero.jpg')",
@@ -33,7 +55,7 @@ export default function Login() {
                         backgroundRepeat: 'no-repeat',
                     }}
                 >
-                    {/* Subtle Left Darkening Overlay for Crisp Readability */}
+                    {/* Subtle Left Darkening Overlay for Crisp Form Contrast */}
                     <div
                         className="absolute inset-0 pointer-events-none"
                         style={{
@@ -42,21 +64,13 @@ export default function Login() {
                         }}
                     />
 
-                    {/* Subtle Top Brand Mark */}
-                    <div className="absolute top-7 left-8 sm:left-14 flex items-center gap-2.5 z-10">
-                        <span className="w-2.5 h-2.5 bg-[#7A9159] inline-block" />
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9BBBD4]">
-                            Inventaris Senjata
-                        </span>
-                    </div>
-
-                    {/* Left Side: Minimal Login Form */}
+                    {/* Left Side: Clean Minimal Login Form */}
                     <div className="relative z-10 w-full max-w-[440px] px-8 sm:px-14 py-16">
-                        <div className="mb-8">
-                            <h1 className="text-[32px] font-bold tracking-tight text-white leading-tight">
+                        <div className="mb-9">
+                            <h1 className="text-[38px] font-bold tracking-[-0.03em] text-white leading-tight">
                                 Masuk
                             </h1>
-                            <p className="mt-2 text-sm text-[#9BBBD4]">
+                            <p className="mt-2 text-[14.5px] font-normal text-[#9BBBD4]/90 leading-relaxed">
                                 Silakan lanjutkan untuk mengakses panel admin.
                             </p>
                         </div>
@@ -65,7 +79,7 @@ export default function Login() {
                             <div>
                                 <label
                                     htmlFor="email"
-                                    className="block text-xs font-medium text-[#DCE6EC] mb-2"
+                                    className="block text-[13px] font-semibold text-[#DCE6EC] mb-2 tracking-[-0.01em]"
                                 >
                                     Email
                                 </label>
@@ -77,14 +91,14 @@ export default function Login() {
                                     autoComplete="email"
                                     autoFocus
                                     placeholder="Masukkan email admin"
-                                    className={`w-full h-12 px-5 rounded-full text-sm text-white placeholder-[#9BBBD4]/55 bg-[#0B2534]/45 border backdrop-blur-sm outline-none transition-colors ${
+                                    className={`w-full h-12 px-5 rounded-full text-[14px] font-medium text-white placeholder-[#9BBBD4]/50 bg-[#0B2534]/50 border backdrop-blur-md outline-none transition-colors ${
                                         errors.email
                                             ? 'border-red-400/80 focus:border-red-300'
-                                            : 'border-[#9BBBD4]/35 focus:border-[#9BBBD4]'
+                                            : 'border-[#9BBBD4]/30 focus:border-[#DCE6EC]/80'
                                     }`}
                                 />
                                 {errors.email && (
-                                    <p className="mt-1.5 pl-4 text-xs text-red-300">
+                                    <p className="mt-1.5 pl-4 text-xs font-medium text-red-300">
                                         {errors.email}
                                     </p>
                                 )}
@@ -94,11 +108,11 @@ export default function Login() {
                                 <div className="flex items-center justify-between mb-2">
                                     <label
                                         htmlFor="password"
-                                        className="block text-xs font-medium text-[#DCE6EC]"
+                                        className="block text-[13px] font-semibold text-[#DCE6EC] tracking-[-0.01em]"
                                     >
                                         Password
                                     </label>
-                                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9BBBD4] cursor-pointer select-none">
+                                    <label className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#9BBBD4]/85 cursor-pointer select-none">
                                         <input
                                             type="checkbox"
                                             checked={data.remember}
@@ -117,10 +131,10 @@ export default function Login() {
                                         onChange={(e) => setData('password', e.target.value)}
                                         autoComplete="current-password"
                                         placeholder="Masukkan password"
-                                        className={`w-full h-12 pl-5 pr-12 rounded-full text-sm text-white placeholder-[#9BBBD4]/55 bg-[#0B2534]/45 border backdrop-blur-sm outline-none transition-colors ${
+                                        className={`w-full h-12 pl-5 pr-12 rounded-full text-[14px] font-medium text-white placeholder-[#9BBBD4]/50 bg-[#0B2534]/50 border backdrop-blur-md outline-none transition-colors ${
                                             errors.password
                                                 ? 'border-red-400/80 focus:border-red-300'
-                                                : 'border-[#9BBBD4]/35 focus:border-[#9BBBD4]'
+                                                : 'border-[#9BBBD4]/30 focus:border-[#DCE6EC]/80'
                                         }`}
                                     />
                                     <button
@@ -144,26 +158,22 @@ export default function Login() {
                                     </button>
                                 </div>
                                 {errors.password && (
-                                    <p className="mt-1.5 pl-4 text-xs text-red-300">
+                                    <p className="mt-1.5 pl-4 text-xs font-medium text-red-300">
                                         {errors.password}
                                     </p>
                                 )}
                             </div>
 
-                            <div className="pt-2">
+                            <div className="pt-3">
                                 <button
                                     type="submit"
                                     disabled={processing}
-                                    className="w-full h-12 rounded-full bg-[#DCE6EC] hover:bg-white disabled:bg-[#88A084] text-[#0B2534] text-sm font-semibold tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed"
+                                    className="w-full h-12 rounded-full bg-[#DCE6EC] hover:bg-white disabled:bg-[#88A084] text-[#0B2534] text-[14px] font-bold tracking-[-0.01em] transition-colors cursor-pointer disabled:cursor-not-allowed"
                                 >
                                     {processing ? 'Memproses...' : 'Masuk'}
                                 </button>
                             </div>
                         </form>
-
-                        <p className="mt-8 text-center text-[11px] text-[#9BBBD4]/70">
-                            Akses khusus personel Admin yang berwenang.
-                        </p>
                     </div>
                 </div>
             </div>
