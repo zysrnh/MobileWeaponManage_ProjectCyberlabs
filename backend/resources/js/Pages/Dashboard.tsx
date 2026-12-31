@@ -1,4 +1,9 @@
+import { Button } from '@/Components/Button';
+import { Card } from '@/Components/Card';
+import { EmptyState } from '@/Components/EmptyState';
+import { StatCard } from '@/Components/StatCard';
 import { Head, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface AuthUser {
     id: number;
@@ -14,13 +19,6 @@ interface SharedProps {
     [key: string]: unknown;
 }
 
-const ROLE_LABELS: Record<string, string> = {
-    super_admin: 'Super Admin',
-    admin: 'Admin',
-    petugas: 'Petugas',
-    petinggi: 'Petinggi',
-};
-
 const NAV_ITEMS = [
     { key: 'dashboard', label: 'Dashboard', active: true },
     { key: 'senjata', label: 'Data Senjata', active: false },
@@ -32,9 +30,7 @@ const NAV_ITEMS = [
 
 export default function Dashboard() {
     const { auth } = usePage<SharedProps>().props;
-    const user = auth.user;
-    const userName = user?.name ?? 'Admin';
-    const roleLabel = user ? (ROLE_LABELS[user.role] ?? user.role) : 'Admin';
+    const userName = auth.user?.name ?? 'Admin';
     const initials = userName
         .split(' ')
         .map((part) => part[0])
@@ -42,33 +38,40 @@ export default function Dashboard() {
         .slice(0, 2)
         .toUpperCase();
 
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [notifOpen, setNotifOpen] = useState(false);
+
+    // Data kosong sampai pendataan awal dilakukan
+    const totalUnit = 0;
+    const tersedia = 0;
+    const sedangKeluar = 0;
+    const transaksiHariIni = 0;
+    const jenisCount = 0;
+    const transaksiCount = 0;
+    const kategoriCount = 0;
+
+    const tersediaPct = totalUnit > 0 ? `${Math.round((tersedia / totalUnit) * 100)}%` : undefined;
+    const keluarPct = totalUnit > 0 ? `${Math.round((sedangKeluar / totalUnit) * 100)}%` : undefined;
+
     const handleLogout = () => {
         router.post('/logout');
     };
 
-    const greeting = (() => {
-        const hour = new Date().getHours();
-        if (hour < 11) return 'Selamat Pagi,';
-        if (hour < 15) return 'Selamat Siang,';
-        if (hour < 18) return 'Selamat Sore,';
-        return 'Selamat Malam,';
-    })();
-
     return (
         <>
-            <Head title="Dashboard — Inventaris Senjata" />
+            <Head title="Dashboard — ArmorySync" />
 
-            <div className="min-h-screen bg-[#EDF2F5] text-[#0B2534] pb-12">
-                {/* Top Navy Blue Header Banner */}
-                <header className="bg-[#0B2534] text-white pb-24">
-                    <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
+            <div className="min-h-screen bg-bg text-navy pb-12">
+                {/* Compact Navy Header */}
+                <header className="bg-navy text-white pb-20">
+                    <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
                         {/* Navbar */}
-                        <div className="h-[74px] flex items-center justify-between gap-4">
+                        <div className="h-[68px] flex items-center justify-between gap-4">
                             {/* Brand */}
                             <div className="flex items-center gap-2.5 shrink-0">
-                                <div className="w-9 h-9 rounded-lg bg-[#264D5E] border border-[#88A084]/40 flex items-center justify-center">
+                                <div className="w-9 h-9 rounded-[12px] bg-navy-700 border border-white/10 flex items-center justify-center">
                                     <svg
-                                        className="w-5 h-5 text-[#DCE6EC]"
+                                        className="w-[18px] h-[18px] text-white"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
@@ -85,16 +88,16 @@ export default function Dashboard() {
                                 </span>
                             </div>
 
-                            {/* Center Pill Navigation */}
-                            <nav className="hidden lg:flex items-center gap-1 bg-[#123143] p-1 rounded-full border border-[#264D5E]/80">
+                            {/* Center Pill Nav (Desktop) */}
+                            <nav className="hidden lg:flex items-center gap-1 bg-white/6 p-1 rounded-full border border-white/10">
                                 {NAV_ITEMS.map((item) => (
                                     <button
                                         key={item.key}
                                         type="button"
-                                        className={`px-4 py-1.5 rounded-full text-[13px] font-medium transition-colors cursor-pointer ${
+                                        className={`nav-pill px-4 py-1.5 rounded-full text-[13px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                                             item.active
-                                                ? 'bg-[#264D5E] text-white font-semibold'
-                                                : 'text-[#9BBBD4] hover:text-white'
+                                                ? 'bg-navy-700 text-white font-semibold'
+                                                : 'text-white/70 hover:text-white hover:bg-white/6 font-medium'
                                         }`}
                                     >
                                         {item.label}
@@ -102,387 +105,315 @@ export default function Dashboard() {
                                 ))}
                             </nav>
 
-                            {/* Right Actions & Profile */}
-                            <div className="flex items-center gap-3 shrink-0">
-                                <button
-                                    type="button"
-                                    title="Notifikasi"
-                                    className="w-9 h-9 rounded-full bg-[#123143] hover:bg-[#264D5E] border border-[#264D5E] flex items-center justify-center text-[#DCE6EC] transition-colors cursor-pointer"
-                                >
-                                    <svg
-                                        className="w-[17px] h-[17px]"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="1.9"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
+                            {/* Right Actions */}
+                            <div className="flex items-center gap-2.5 shrink-0">
+                                {/* Notification Button + Popover */}
+                                <div className="relative">
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setNotifOpen((prev) => !prev);
+                                            setMobileMenuOpen(false);
+                                        }}
+                                        aria-label="Notifikasi"
+                                        aria-expanded={notifOpen}
+                                        className="btn-press w-9 h-9 rounded-full bg-white/8 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-white/90 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                     >
-                                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                    </svg>
-                                </button>
+                                        <svg
+                                            className="w-[16px] h-[16px]"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="1.9"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        >
+                                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                                        </svg>
+                                    </button>
 
-                                <div className="flex items-center gap-2.5 pl-1">
-                                    <div className="w-9 h-9 rounded-full bg-[#7A9159] text-white text-xs font-bold flex items-center justify-center">
-                                        {initials}
-                                    </div>
-                                    <div className="hidden sm:block leading-tight">
-                                        <div className="text-[13px] font-semibold text-white">
-                                            {userName}
+                                    {notifOpen && (
+                                        <div className="animate-dropdown-in absolute right-0 mt-2 w-72 rounded-[16px] bg-surface border border-border shadow-[var(--shadow-card-hover)] p-4 z-30 text-navy">
+                                            <p className="text-[14px] font-semibold text-navy">
+                                                Notifikasi
+                                            </p>
+                                            <p className="mt-2 text-[13px] text-text-secondary">
+                                                Belum ada notifikasi transaksi.
+                                            </p>
                                         </div>
-                                        <div className="text-[11px] text-[#9BBBD4]">
-                                            {roleLabel}
-                                        </div>
-                                    </div>
+                                    )}
                                 </div>
 
-                                <button
-                                    type="button"
+                                {/* User Avatar + Name (no duplicate role text) */}
+                                <div className="hidden sm:flex items-center gap-2.5 pl-1">
+                                    <div className="w-9 h-9 rounded-full bg-olive text-white text-[12px] font-bold flex items-center justify-center">
+                                        {initials}
+                                    </div>
+                                    <span className="text-[13px] font-semibold text-white">
+                                        {userName}
+                                    </span>
+                                </div>
+
+                                <Button
+                                    variant="header"
+                                    size="sm"
                                     onClick={handleLogout}
-                                    title="Keluar"
-                                    className="ml-1 px-3 py-1.5 rounded-full bg-[#123143] hover:bg-[#264D5E] border border-[#264D5E] text-[12px] font-semibold text-[#DCE6EC] transition-colors cursor-pointer"
+                                    className="hidden sm:inline-flex ml-1"
                                 >
                                     Keluar
+                                </Button>
+
+                                {/* Mobile Menu Toggle */}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setMobileMenuOpen((prev) => !prev);
+                                        setNotifOpen(false);
+                                    }}
+                                    aria-label="Menu navigasi"
+                                    aria-expanded={mobileMenuOpen}
+                                    className="btn-press lg:hidden w-9 h-9 rounded-full bg-white/8 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                >
+                                    {mobileMenuOpen ? (
+                                        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg>
+                                    ) : (
+                                        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                                            <line x1="4" y1="7" x2="20" y2="7" />
+                                            <line x1="4" y1="12" x2="20" y2="12" />
+                                            <line x1="4" y1="17" x2="20" y2="17" />
+                                        </svg>
+                                    )}
                                 </button>
                             </div>
                         </div>
 
-                        {/* Greeting Row */}
-                        <div className="mt-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                            <div>
-                                <p className="text-[14px] text-[#9BBBD4] font-medium">
-                                    {greeting}
-                                </p>
-                                <h1 className="mt-1 text-[30px] sm:text-[34px] font-bold tracking-[-0.03em] text-white leading-tight">
-                                    {userName}
-                                </h1>
+                        {/* Mobile Navigation Dropdown */}
+                        {mobileMenuOpen && (
+                            <div className="animate-dropdown-in lg:hidden pb-4 pt-2 border-t border-white/10">
+                                <div className="flex flex-wrap gap-2">
+                                    {NAV_ITEMS.map((item) => (
+                                        <button
+                                            key={item.key}
+                                            type="button"
+                                            className={`nav-pill px-4 py-1.5 rounded-full text-[13px] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                                                item.active
+                                                    ? 'bg-navy-700 text-white font-semibold'
+                                                    : 'bg-white/6 text-white/75 hover:text-white hover:bg-white/10 font-medium'
+                                            }`}
+                                        >
+                                            {item.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between sm:hidden">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="w-8 h-8 rounded-full bg-olive text-white text-[11px] font-bold flex items-center justify-center">
+                                            {initials}
+                                        </div>
+                                        <span className="text-[13px] font-semibold text-white">
+                                            {userName}
+                                        </span>
+                                    </div>
+                                    <Button variant="header" size="sm" onClick={handleLogout}>
+                                        Keluar
+                                    </Button>
+                                </div>
                             </div>
+                        )}
 
-                            <div className="flex items-center gap-2.5">
-                                <button
-                                    type="button"
-                                    className="h-10 px-4 rounded-full bg-[#123143] border border-[#264D5E] text-[13px] font-medium text-[#DCE6EC] inline-flex items-center gap-2 cursor-pointer"
-                                >
+                        {/* Compact Page Title Row */}
+                        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h1 className="text-[32px] font-bold tracking-[-0.03em] text-white leading-tight">
+                                Dashboard
+                            </h1>
+
+                            <div className="flex items-center gap-3">
+                                <Button variant="header">
                                     <svg
-                                        className="w-4 h-4 text-[#9BBBD4]"
+                                        className="w-4 h-4 text-white/80"
                                         viewBox="0 0 24 24"
                                         fill="none"
                                         stroke="currentColor"
-                                        strokeWidth="1.9"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
                                     >
-                                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                                        <line x1="16" y1="2" x2="16" y2="6" />
-                                        <line x1="8" y1="2" x2="8" y2="6" />
-                                        <line x1="3" y1="10" x2="21" y2="10" />
+                                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
                                     </svg>
                                     <span>Semua Kategori</span>
-                                </button>
+                                </Button>
 
-                                <button
-                                    type="button"
-                                    className="h-10 px-5 rounded-full bg-[#FFFFFF] hover:bg-[#DCE6EC] text-[#0B2534] text-[13px] font-bold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                                >
-                                    <span>+ Input Unit</span>
-                                </button>
+                                <Button variant="surface">+ Input Unit</Button>
                             </div>
                         </div>
                     </div>
                 </header>
 
-                {/* Main Content Overlapping Header Banner */}
-                <main className="max-w-[1320px] mx-auto px-5 sm:px-8 -mt-14">
-                    {/* KPI Row (5 Cards) */}
-                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                        {/* Card 1: Total Unit */}
-                        <div className="bg-white rounded-2xl p-5 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col justify-between min-h-[138px]">
-                            <div className="flex items-center justify-between">
-                                <div className="w-10 h-10 rounded-xl bg-[#DCE6EC] text-[#0B2534] flex items-center justify-center">
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                        <rect x="3" y="3" width="7" height="7" rx="1" />
-                                        <rect x="14" y="3" width="7" height="7" rx="1" />
-                                        <rect x="3" y="14" width="7" height="7" rx="1" />
-                                        <rect x="14" y="14" width="7" height="7" rx="1" />
-                                    </svg>
-                                </div>
-                                <span className="w-7 h-7 rounded-full border border-[#DCE6EC] text-[#264D5E] flex items-center justify-center text-xs">
-                                    ↗
-                                </span>
-                            </div>
-                            <div className="mt-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[28px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                        0
-                                    </span>
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#DCE6EC] text-[#264D5E]">
-                                        Pucuk
-                                    </span>
-                                </div>
-                                <p className="text-[12.5px] font-medium text-[#264D5E]/80 mt-0.5">
-                                    Total Unit
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Card 2: Tersedia */}
-                        <div className="bg-white rounded-2xl p-5 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col justify-between min-h-[138px]">
-                            <div className="flex items-center justify-between">
-                                <div className="w-10 h-10 rounded-xl bg-[#7A9159]/15 text-[#7A9159] flex items-center justify-center">
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                        <polyline points="22 4 12 14.01 9 11.01" />
-                                    </svg>
-                                </div>
-                                <span className="w-7 h-7 rounded-full border border-[#DCE6EC] text-[#264D5E] flex items-center justify-center text-xs">
-                                    ↗
-                                </span>
-                            </div>
-                            <div className="mt-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[28px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                        0
-                                    </span>
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#7A9159] text-white">
-                                        0%
-                                    </span>
-                                </div>
-                                <p className="text-[12.5px] font-medium text-[#264D5E]/80 mt-0.5">
-                                    Tersedia di Gudang
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Card 3: Sedang Keluar */}
-                        <div className="bg-white rounded-2xl p-5 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col justify-between min-h-[138px]">
-                            <div className="flex items-center justify-between">
-                                <div className="w-10 h-10 rounded-xl bg-[#264D5E]/15 text-[#264D5E] flex items-center justify-center">
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                        <polyline points="16 17 21 12 16 7" />
-                                        <line x1="21" y1="12" x2="9" y2="12" />
-                                    </svg>
-                                </div>
-                                <span className="w-7 h-7 rounded-full border border-[#DCE6EC] text-[#264D5E] flex items-center justify-center text-xs">
-                                    ↗
-                                </span>
-                            </div>
-                            <div className="mt-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[28px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                        0
-                                    </span>
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#264D5E] text-white">
-                                        0%
-                                    </span>
-                                </div>
-                                <p className="text-[12.5px] font-medium text-[#264D5E]/80 mt-0.5">
-                                    Sedang Keluar
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Card 4: Transaksi Hari Ini */}
-                        <div className="bg-white rounded-2xl p-5 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col justify-between min-h-[138px]">
-                            <div className="flex items-center justify-between">
-                                <div className="w-10 h-10 rounded-xl bg-[#9BBBD4]/30 text-[#0B2534] flex items-center justify-center">
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                        <polyline points="23 4 23 10 17 10" />
-                                        <polyline points="1 20 1 14 7 14" />
-                                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-                                    </svg>
-                                </div>
-                                <span className="w-7 h-7 rounded-full border border-[#DCE6EC] text-[#264D5E] flex items-center justify-center text-xs">
-                                    ↗
-                                </span>
-                            </div>
-                            <div className="mt-4">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-[28px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                        0
-                                    </span>
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#9BBBD4]/45 text-[#0B2534]">
-                                        Hari ini
-                                    </span>
-                                </div>
-                                <p className="text-[12.5px] font-medium text-[#264D5E]/80 mt-0.5">
-                                    Transaksi Scan
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Card 5: Quick Action Cetak QR */}
-                        <button
-                            type="button"
-                            className="bg-white hover:bg-[#F7FAFC] rounded-2xl p-5 border border-dashed border-[#9BBBD4] shadow-[0_2px_10px_rgba(11,37,52,0.03)] flex flex-col items-center justify-center gap-2.5 min-h-[138px] transition-colors cursor-pointer"
-                        >
-                            <div className="w-11 h-11 rounded-full bg-[#0B2534] text-white flex items-center justify-center">
-                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                    <rect x="3" y="3" width="7" height="7" />
-                                    <rect x="14" y="3" width="7" height="7" />
-                                    <rect x="3" y="14" width="7" height="7" />
-                                    <rect x="14" y="14" width="3" height="3" />
-                                    <line x1="21" y1="14" x2="21" y2="21" />
-                                    <line x1="14" y1="21" x2="21" y2="21" />
+                {/* Main Content Overlapping Header */}
+                <main className="max-w-[1280px] mx-auto px-5 sm:px-8 -mt-12">
+                    {/* 4-Column Stat Grid (4 -> 2 -> 1) */}
+                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <StatCard
+                            label="Total Unit"
+                            value={totalUnit}
+                            unit="Pucuk"
+                            iconTone="navy"
+                            className="animate-fade-up"
+                            style={{ animationDelay: '0ms' }}
+                            icon={
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
                                 </svg>
-                            </div>
-                            <span className="text-[13.5px] font-bold text-[#0B2534]">
-                                Cetak Label QR
-                            </span>
-                        </button>
+                            }
+                        />
+
+                        <StatCard
+                            label="Tersedia di Gudang"
+                            value={tersedia}
+                            unit="Pucuk"
+                            badge={tersediaPct}
+                            badgeTone="olive"
+                            iconTone="olive"
+                            className="animate-fade-up"
+                            style={{ animationDelay: '40ms' }}
+                            icon={
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                                    <polyline points="22 4 12 14.01 9 11.01" />
+                                </svg>
+                            }
+                        />
+
+                        <StatCard
+                            label="Sedang Keluar"
+                            value={sedangKeluar}
+                            unit="Pucuk"
+                            badge={keluarPct}
+                            badgeTone="navy"
+                            iconTone="steel"
+                            className="animate-fade-up"
+                            style={{ animationDelay: '80ms' }}
+                            icon={
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                    <polyline points="16 17 21 12 16 7" />
+                                    <line x1="21" y1="12" x2="9" y2="12" />
+                                </svg>
+                            }
+                        />
+
+                        <StatCard
+                            label="Transaksi Hari Ini"
+                            value={transaksiHariIni}
+                            iconTone="soft"
+                            className="animate-fade-up"
+                            style={{ animationDelay: '120ms' }}
+                            icon={
+                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                    <polyline points="23 4 23 10 17 10" />
+                                    <polyline points="1 20 1 14 7 14" />
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                                </svg>
+                            }
+                        />
                     </section>
 
-                    {/* Middle 3-Column Bento Grid */}
-                    <section className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        {/* Column 1: Ringkasan Jenis Barang */}
-                        <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col">
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <h2 className="text-[16px] font-bold text-[#0B2534]">
-                                        Ringkasan Jenis Barang
-                                    </h2>
-                                    <div className="mt-1 flex items-baseline gap-1.5">
-                                        <span className="text-[24px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                            0
-                                        </span>
-                                        <span className="text-[13px] font-medium text-[#264D5E]/80">
-                                            Jenis terdaftar
-                                        </span>
-                                    </div>
-                                </div>
-                                <span className="w-8 h-8 rounded-full border border-[#DCE6EC] text-[#264D5E] flex items-center justify-center text-xs">
-                                    ↗
-                                </span>
+                    {/* 3-Column Equal Height Cards */}
+                    <section className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+                        {/* Ringkasan Jenis Barang */}
+                        <Card
+                            className="animate-fade-up flex flex-col h-full"
+                            style={{ animationDelay: '160ms' }}
+                        >
+                            <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
+                                <h2 className="text-[16px] font-semibold text-navy leading-snug">
+                                    Ringkasan Jenis Barang
+                                </h2>
+                                {jenisCount > 0 && (
+                                    <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
+                                        {jenisCount.toLocaleString('id-ID')} jenis
+                                    </span>
+                                )}
                             </div>
 
-                            <div className="mt-6 flex-1 min-h-[220px] rounded-xl border border-dashed border-[#C5D4DE] bg-[#F7FAFC] flex flex-col items-center justify-center text-center p-6">
-                                <div className="w-11 h-11 rounded-full bg-[#DCE6EC] text-[#264D5E] flex items-center justify-center mb-3">
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                                    </svg>
-                                </div>
-                                <p className="text-[13.5px] font-semibold text-[#0B2534]">
-                                    Belum ada data senjata
-                                </p>
-                                <p className="mt-1 text-[12px] text-[#264D5E]/75 max-w-[230px]">
-                                    Data jenis barang akan muncul di sini setelah pendataan awal dilakukan.
-                                </p>
+                            <div className="mt-4 flex-1 flex">
+                                <EmptyState
+                                    title="Belum ada data senjata"
+                                    description="Mulai pendataan untuk melihat ringkasan stok per jenis."
+                                    icon={
+                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                                        </svg>
+                                    }
+                                />
                             </div>
-                        </div>
+                        </Card>
 
-                        {/* Column 2: Aktivitas Transaksi Terbaru */}
-                        <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col">
-                            <div className="flex items-start justify-between">
-                                <div>
-                                    <h2 className="text-[16px] font-bold text-[#0B2534]">
-                                        Transaksi Terbaru
-                                    </h2>
-                                    <div className="mt-1 flex items-baseline gap-1.5">
-                                        <span className="text-[24px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                            0
-                                        </span>
-                                        <span className="text-[13px] font-medium text-[#264D5E]/80">
-                                            Aktivitas tercatat
-                                        </span>
-                                    </div>
-                                </div>
-                                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#DCE6EC] text-[#264D5E]">
-                                    Live
-                                </span>
+                        {/* Transaksi Terbaru */}
+                        <Card
+                            className="animate-fade-up flex flex-col h-full"
+                            style={{ animationDelay: '200ms' }}
+                        >
+                            <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
+                                <h2 className="text-[16px] font-semibold text-navy leading-snug">
+                                    Transaksi Terbaru
+                                </h2>
+                                {transaksiCount > 0 && (
+                                    <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
+                                        {transaksiCount.toLocaleString('id-ID')} transaksi
+                                    </span>
+                                )}
                             </div>
 
-                            <div className="mt-6 flex-1 min-h-[220px] rounded-xl border border-dashed border-[#C5D4DE] bg-[#F7FAFC] flex flex-col items-center justify-center text-center p-6">
-                                <div className="w-11 h-11 rounded-full bg-[#DCE6EC] text-[#264D5E] flex items-center justify-center mb-3">
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <polyline points="12 6 12 12 16 14" />
-                                    </svg>
-                                </div>
-                                <p className="text-[13.5px] font-semibold text-[#0B2534]">
-                                    Belum ada transaksi
-                                </p>
-                                <p className="mt-1 text-[12px] text-[#264D5E]/75 max-w-[230px]">
-                                    Riwayat scan barang keluar dan masuk dari aplikasi petugas akan tampil otomatis.
-                                </p>
+                            <div className="mt-4 flex-1 flex">
+                                <EmptyState
+                                    title="Belum ada transaksi"
+                                    description="Scan keluar dan masuk dari aplikasi petugas akan tampil di sini."
+                                    icon={
+                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                            <circle cx="12" cy="12" r="10" />
+                                            <polyline points="12 6 12 12 16 14" />
+                                        </svg>
+                                    }
+                                />
                             </div>
-                        </div>
+                        </Card>
 
-                        {/* Column 3: Distribusi Stok per Kategori */}
-                        <div className="lg:col-span-4 bg-white rounded-2xl p-6 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)] flex flex-col">
-                            <div className="flex items-start justify-between">
-                                <h2 className="text-[16px] font-bold text-[#0B2534]">
+                        {/* Distribusi per Kategori */}
+                        <Card
+                            className="animate-fade-up flex flex-col h-full"
+                            style={{ animationDelay: '240ms' }}
+                        >
+                            <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
+                                <h2 className="text-[16px] font-semibold text-navy leading-snug">
                                     Distribusi per Kategori
                                 </h2>
-                                <span className="text-[#264D5E] text-sm font-bold">•••</span>
+                                {kategoriCount > 0 && (
+                                    <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
+                                        {kategoriCount.toLocaleString('id-ID')} kategori
+                                    </span>
+                                )}
                             </div>
 
-                            <div className="mt-4 flex items-center justify-between text-[13px]">
-                                <span className="text-[#264D5E]/80 font-medium">Total Kategori</span>
-                                <span className="text-[20px] font-bold text-[#0B2534]">0</span>
+                            <div className="mt-4 flex-1 flex">
+                                <EmptyState
+                                    title="Belum ada kategori"
+                                    description="Tambahkan kategori seperti JAT ORGANIK atau JAT PENDIDIKAN."
+                                    icon={
+                                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M4 6h16M4 12h16M4 18h10" />
+                                        </svg>
+                                    }
+                                />
                             </div>
-
-                            {/* Segmented Bar Placeholder */}
-                            <div className="mt-3 flex items-center gap-1.5 h-5">
-                                <div className="h-full flex-[3] rounded-md bg-[#DCE6EC]" />
-                                <div className="h-full flex-[2] rounded-md bg-[#DCE6EC]/80" />
-                                <div className="h-full flex-[1.5] rounded-md bg-[#DCE6EC]/65" />
-                                <div className="h-full flex-1 rounded-md bg-[#DCE6EC]/50" />
-                            </div>
-
-                            <div className="mt-6 flex-1 min-h-[168px] rounded-xl border border-dashed border-[#C5D4DE] bg-[#F7FAFC] flex flex-col items-center justify-center text-center p-5">
-                                <p className="text-[13.5px] font-semibold text-[#0B2534]">
-                                    Belum ada kategori
-                                </p>
-                                <p className="mt-1 text-[12px] text-[#264D5E]/75 max-w-[230px]">
-                                    Tambahkan kategori barang seperti JAT ORGANIK atau JAT PENDIDIKAN terlebih dahulu.
-                                </p>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* Bottom 2-Column Row */}
-                    <section className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-                        <div className="lg:col-span-7 bg-white rounded-2xl p-6 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)]">
-                            <div className="flex items-center justify-between">
-                                <h2 className="text-[16px] font-bold text-[#0B2534]">
-                                    Rasio Ketersediaan Stok
-                                </h2>
-                                <span className="text-[#264D5E] text-sm font-bold">•••</span>
-                            </div>
-                            <div className="mt-2 flex items-baseline gap-2">
-                                <span className="text-[28px] font-bold tracking-[-0.03em] text-[#0B2534]">
-                                    0%
-                                </span>
-                                <span className="text-[12.5px] text-[#264D5E]/75">
-                                    Total = Tersedia + Keluar
-                                </span>
-                            </div>
-                            <div className="mt-5 h-3 w-full rounded-full bg-[#DCE6EC] overflow-hidden">
-                                <div className="h-full w-0 bg-[#7A9159]" />
-                            </div>
-                            <p className="mt-3 text-[12px] text-[#264D5E]/75">
-                                Menunggu data unit terdaftar.
-                            </p>
-                        </div>
-
-                        <div className="lg:col-span-5 bg-white rounded-2xl p-6 border border-[#DCE6EC] shadow-[0_2px_10px_rgba(11,37,52,0.04)]">
-                            <div className="flex items-center justify-between">
-                                <h2 className="text-[16px] font-bold text-[#0B2534]">
-                                    Ringkasan Aktivitas Harian
-                                </h2>
-                                <span className="text-[#264D5E] text-sm font-bold">•••</span>
-                            </div>
-                            <div className="mt-4 grid grid-cols-12 gap-1.5">
-                                {Array.from({ length: 36 }).map((_, index) => (
-                                    <div
-                                        key={index}
-                                        className="aspect-square rounded-[4px] bg-[#DCE6EC]/70"
-                                    />
-                                ))}
-                            </div>
-                            <p className="mt-3 text-[12px] text-[#264D5E]/75">
-                                Belum ada riwayat pemindaian QR.
-                            </p>
-                        </div>
+                        </Card>
                     </section>
                 </main>
             </div>

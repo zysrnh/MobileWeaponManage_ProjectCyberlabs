@@ -6,10 +6,112 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Design Tokens */
+    --color-navy: #0C2435;
+    --color-navy-700: #264B5D;
+    --color-olive: #7A9159;
+    --color-bg: #EEF2F5;
+    --color-surface: #FFFFFF;
+    --color-border: #E2E8EE;
+    --color-text-secondary: #557083;
+
+    /* Shadows */
+    --shadow-card: 0 1px 2px rgba(12, 36, 53, 0.05), 0 4px 12px rgba(12, 36, 53, 0.06);
+    --shadow-card-hover: 0 2px 4px rgba(12, 36, 53, 0.06), 0 12px 28px rgba(12, 36, 53, 0.12);
+}
+
+:root {
+    --radius-card: 20px;
+    --radius-inner: 12px;
+    --radius-pill: 9999px;
 }
 
 body {
     font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-navy);
+    font-size: 14px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+/* Micro-animations (transform + opacity only) */
+@keyframes ui-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes ui-dropdown-in {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.animate-fade-up {
+    opacity: 0;
+    animation: ui-fade-up 240ms ease-out forwards;
+}
+
+.animate-dropdown-in {
+    animation: ui-dropdown-in 150ms ease-out forwards;
+}
+
+.card-interactive {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+
+.card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.card-interactive:focus-visible {
+    outline: 2px solid var(--color-navy-700);
+    outline-offset: 2px;
+}
+
+.btn-press {
+    transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out,
+        transform 120ms ease-out;
+}
+
+.btn-press:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.nav-pill {
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-fade-up,
+    .animate-dropdown-in {
+        opacity: 1 !important;
+        animation: none !important;
+        transform: none !important;
+    }
+
+    .card-interactive,
+    .btn-press,
+    .nav-pill {
+        transition: none !important;
+    }
+
+    .card-interactive:hover,
+    .btn-press:active:not(:disabled) {
+        transform: none !important;
+    }
 }
