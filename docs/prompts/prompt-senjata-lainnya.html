@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Pack Gemini — Semua Senjata Lainnya</title>
+<style>
+  :root {
+    --navy: #0C2435;
+    --navy-700: #264B5D;
+    --olive: #7A9159;
+    --bg: #EEF2F5;
+    --surface: #FFFFFF;
+    --border: #E2E8EE;
+    --muted: #557083;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.5;
+    padding-bottom: 56px;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 24px 20px 26px;
+    border-bottom: 4px solid var(--olive);
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin-top: 4px; font-size: 13.5px; color: #DCE6EC; }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 18px auto 12px;
+    box-shadow: 0 1px 2px rgba(12,36,53,.05), 0 4px 12px rgba(12,36,53,.06);
+    font-size: 13px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .tab {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--navy-700);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .tab:hover { border-color: var(--navy-700); }
+  .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .progress { font-weight: 700; color: var(--navy-700); white-space: nowrap; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(12,36,53,.05), 0 4px 12px rgba(12,36,53,.06);
+    transition: opacity 150ms ease, border-color 150ms ease;
+  }
+  .card.done { opacity: 0.58; border-color: var(--olive); }
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .left input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--olive); cursor: pointer; }
+  .title { font-size: 14.5px; font-weight: 700; }
+  .badge-cat {
+    font-size: 11px;
+    font-weight: 600;
+    background: #DCE6EC;
+    color: var(--navy);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .badge-ref {
+    font-size: 11px;
+    font-weight: 600;
+    background: #7A9159;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .filename {
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+    background: var(--bg);
+    color: var(--navy-700);
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .filename:hover { border-color: var(--navy-700); }
+  .meta-ref {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .meta-ref code {
+    background: var(--bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: var(--navy);
+  }
+  button.copy-btn {
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms ease;
+  }
+  button.copy-btn:hover { background: var(--navy-700); }
+  button.copy-btn:active { transform: scale(0.96); }
+  button.copy-btn.copied { background: var(--olive); }
+  pre.prompt {
+    background: #F6F8FA;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.2px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--navy);
+    user-select: all;
+  }
+  .btn-reset {
+    background: var(--bg);
+    color: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-reset:hover { background: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Prompt Pack Gemini — Semua Senjata Lainnya</h1>
+    <p>Melengkapi seluruh sisa kategori di luar Pistol &amp; PM/SMG (62 item). Klik tab kategori untuk filter, klik <strong>Copy Prompt</strong> sekali klik.</p>
+  </div>
+</header>
+
+<div class="wrap" style="padding: 0 20px;">
+  <div class="bar">
+    <div>
+      Badge <strong style="color:#7A9159;">Sudah Ada</strong> menandakan siluet dasarnya sudah ada di <code>assets/weapon-refs/</code> (bisa dilewati atau dibuat ulang).
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="progress" id="progressText">0 / 0 selesai</span>
+      <button class="btn-reset" id="resetBtn" type="button">Reset Centang</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</div>
+
+<script>
+// [category, title, filename, modelDescription, refFile, alreadyExists]
+const ITEMS = [
+  // B.2 SENAPAN
+  ['Senapan', 'Senapan Caracal 816', 'senapan-caracal-816.jpg', 'Caracal CAR 816 tactical carbine rifle with adjustable stock, quad rail, and curved magazine', '03-senapan-caracal-816.jpg', true],
+  ['Senapan', 'Senapan SS1-V1', 'senapan-ss1-v1.jpg', 'Pindad SS1-V1 service rifle (FN FNC style) with tubular folding stock, carry handle rear sight, and curved magazine', '02-senapan-ss2-v4.jpg', false],
+  ['Senapan', 'Senapan SS2-V1', 'senapan-ss2-v1.jpg', 'Pindad SS2-V1 service rifle with side-folding skeletal stock, carry handle iron sight, and curved magazine', '02-senapan-ss2-v4.jpg', false],
+  ['Senapan', 'Senapan SS2-V4', 'senapan-ss2-v4.jpg', 'Pindad SS2-V4 rifle with top Picatinny rail scope, side-folding skeletal stock, and long barrel', '02-senapan-ss2-v4.jpg', true],
+  ['Senapan', 'Senapan SS2 V4 A2', 'senapan-ss2-v4-a2.jpg', 'Pindad SS2-V4 A2 modernized rifle with adjustable telescopic stock, optic rail, slotted handguard, and muzzle brake', '02-senapan-ss2-v4.jpg', false],
+  ['Senapan', 'Senapan AK-47 Popor Tetap', 'senapan-ak47-tetap.jpg', 'classic AK-47 service rifle with fixed wooden-style buttstock and curved magazine', '04-senapan-ak47.jpg', true],
+  ['Senapan', 'Senapan AK-47 Popor Lipat', 'senapan-ak47-lipat.jpg', 'AKMS / AK-47 under-folding metal stock rifle with curved magazine', '04-senapan-ak47.jpg', false],
+  ['Senapan', 'Senapan AR-15', 'senapan-ar15.jpg', 'classic AR-15 / M16A1 rifle with triangular handguard, fixed buttstock, and carry handle sight', '03-senapan-caracal-816.jpg', false],
+  ['Senapan', 'Senapan SKS', 'senapan-sks.jpg', 'classic SKS semi-automatic carbine with long full wooden-style stock, bayonet lug, and fixed internal magazine', '05-senapan-le-mk3.jpg', false],
+  ['Senapan', 'Senapan LE Chrom', 'senapan-le-chrom.jpg', 'classic Lee-Enfield parade bolt-action rifle with full-length stock and clean barrel profile', '05-senapan-le-mk3.jpg', false],
+  ['Senapan', 'Senapan LE MK-III Cal.303', 'senapan-le-mk3.jpg', 'vintage Lee-Enfield No.1 Mk III bolt-action rifle with full-length stock, bolt handle, and short box magazine', '05-senapan-le-mk3.jpg', true],
+  ['Senapan', 'Senapan SP.3', 'senapan-sp3.jpg', 'classic Pindad SP-3 (BM-59/M14 style) battle rifle with full stock, long barrel, and detachable box magazine', '05-senapan-le-mk3.jpg', false],
+  ['Senapan', 'Senapan SIG SG-552', 'senapan-sig-sg552.jpg', 'compact SIG SG 552 Commando carbine with side-folding skeleton stock and short slotted handguard', '02-senapan-ss2-v4.jpg', false],
+  ['Senapan', 'Senapan SIG 516 CQB', 'senapan-sig-516-cqb.jpg', 'compact SIG 516 CQB carbine with short barrel, rail handguard, and collapsible tactical stock', '03-senapan-caracal-816.jpg', false],
+  ['Senapan', 'Senapan HK-416 A3 D16,5"', 'senapan-hk416-a3.jpg', 'Heckler & Koch HK416 A3 long-barrel carbine with quad rail handguard and adjustable buttstock', '03-senapan-caracal-816.jpg', false],
+  ['Senapan', 'Senapan DRD Aptus', 'senapan-drd-aptus.jpg', 'DRD Tactical Aptus takedown modular carbine with slim M-LOK handguard and adjustable stock', '03-senapan-caracal-816.jpg', false],
+
+  // B.3 SENAPAN ANGIN
+  ['Senapan Angin', 'Hammerli 5,5 mm', 'senapan-angin-hammerli.jpg', 'Hammerli 5.5mm break-barrel precision air rifle with slim long barrel and ergonomic buttstock', '05-senapan-le-mk3.jpg', false],
+
+  // B.4 JAT ALINS / BELAHAN
+  ['Alins/Belahan', 'M 16 A1 Belahan', 'alins-m16a1-belahan.jpg', 'cutaway instructional diagram of an M16A1 service rifle showing simplified internal cross-section outline', '03-senapan-caracal-816.jpg', false],
+  ['Alins/Belahan', 'M 16 A1 Nitor', 'alins-m16a1-nitor.jpg', 'classic M16A1 training rifle silhouette with triangular handguard and carry handle', '03-senapan-caracal-816.jpg', false],
+  ['Alins/Belahan', 'FN FNC Belahan', 'alins-fn-fnc-belahan.jpg', 'cutaway instructional silhouette of an FN FNC folding-stock rifle showing simplified internal channel lines', '02-senapan-ss2-v4.jpg', false],
+  ['Alins/Belahan', 'FN Minimi Belahan', 'alins-fn-minimi-belahan.jpg', 'cutaway instructional silhouette of an FN Minimi light machine gun with folded bipod', '08-so-minimi.jpg', false],
+  ['Alins/Belahan', 'FN-46 Belahan', 'alins-fn46-belahan.jpg', 'cutaway instructional silhouette of a vintage FN-46 / Garand-style rifle showing simplified internal outline', '05-senapan-le-mk3.jpg', false],
+  ['Alins/Belahan', 'Madsen Saetter Belahan', 'alins-madsen-saetter-belahan.jpg', 'cutaway instructional silhouette of a Madsen-Saetter general-purpose machine gun with tripod mount outline', '09-gpmg-fn-mag.jpg', false],
+  ['Alins/Belahan', 'Pistol P1 Pindad Belahan', 'alins-pistol-p1-belahan.jpg', 'cutaway instructional silhouette of a Pindad P1 (FN Hi-Power style) pistol showing simplified internal outline', '01-pistol-g2-combat.jpg', false],
+  ['Alins/Belahan', 'Pistol P1 Pindad Nitor', 'alins-pistol-p1-nitor.jpg', 'Pindad P1 (FN Hi-Power style) training pistol silhouette', '01-pistol-g2-combat.jpg', false],
+  ['Alins/Belahan', 'Pistol Sig Sauer P.226 Nitor', 'alins-sig-p226-nitor.jpg', 'Sig Sauer P226 training pistol silhouette with clean simplified outline', '01-pistol-g2-combat.jpg', false],
+  ['Alins/Belahan', 'PM-1 Pindad Belahan', 'alins-pm1-belahan.jpg', 'cutaway instructional silhouette of a Pindad PM-1 submachine gun with wire folding stock', '06-hk-mp5.jpg', false],
+  ['Alins/Belahan', 'SP-1', 'alins-sp1.jpg', 'Pindad SP-1 battle rifle training silhouette with full-length stock', '05-senapan-le-mk3.jpg', false],
+  ['Alins/Belahan', 'SP-2', 'alins-sp2.jpg', 'Pindad SP-2 light automatic rifle training silhouette with bipod outline', '05-senapan-le-mk3.jpg', false],
+  ['Alins/Belahan', 'SP-3', 'alins-sp3.jpg', 'Pindad SP-3 training rifle silhouette with folding buttstock', '05-senapan-le-mk3.jpg', false],
+  ['Alins/Belahan', 'Senapan SS1 V1 Belahan', 'alins-ss1-v1-belahan.jpg', 'cutaway instructional silhouette of a Pindad SS1-V1 rifle showing simplified internal cross-section lines', '02-senapan-ss2-v4.jpg', false],
+  ['Alins/Belahan', 'Senapan SS1 V1 Nitor', 'alins-ss1-v1-nitor.jpg', 'Pindad SS1-V1 training rifle silhouette with folding stock', '02-senapan-ss2-v4.jpg', false],
+  ['Alins/Belahan', 'Senapan SS1 V5', 'alins-ss1-v5.jpg', 'compact Pindad SS1-V5 short-barrel carbine with folding stock', '02-senapan-ss2-v4.jpg', false],
+  ['Alins/Belahan', 'Senapan SS2 V1 (Alins)', 'alins-ss2-v1.jpg', 'Pindad SS2-V1 training rifle silhouette with carry handle sight', '02-senapan-ss2-v4.jpg', false],
+
+  // B.5 SHOT GUN
+  ['Shot Gun', 'Senapan Shot Gun Benelli', 'shotgun-benelli.jpg', 'Benelli tactical pump/semi-auto shotgun with full stock and ribbed forend', '07-shotgun-benelli.jpg', true],
+  ['Shot Gun', 'Fabarm Martial Pistola 11"', 'shotgun-fabarm-martial.jpg', 'compact Fabarm Martial Pistola 11-inch tactical pump shotgun with pistol grip and no buttstock', '07-shotgun-benelli.jpg', false],
+
+  // B.6 SENJATA SLT
+  ['SLT', 'RL Strim 89', 'slt-rl-strim-89.jpg', 'LRAC F1 / Strim 89mm shoulder-fired anti-tank launcher tube with pistol grip and side optic', '12-rl-strim-89.jpg', true],
+  ['SLT', 'Laras SUB Kaliber Strim', 'slt-laras-sub-kaliber.jpg', 'standalone tubular sub-caliber training barrel insert for an 89mm launcher with mounting rings', '12-rl-strim-89.jpg', false],
+
+  // B.7 SENJATA SMR
+  ['SMR', 'SO Minimi Kal. 5,56 mm', 'smr-so-minimi-556.jpg', 'FN Minimi 5.56mm light machine gun with folded bipod and box magazine', '08-so-minimi.jpg', true],
+  ['SMR', 'SMR PARA LMG SELECT FIRE (OOW 249)', 'smr-para-lmg-249.jpg', 'M249 SAW Para light machine gun with short barrel, sliding collapsible stock, and folded bipod', '08-so-minimi.jpg', false],
+
+  // B.8 SENJATA SMS
+  ['SMS', 'GPMG', 'sms-gpmg.jpg', 'FN MAG / GPMG general-purpose machine gun with fixed stock, carry handle, and folded bipod', '09-gpmg-fn-mag.jpg', true],
+  ['SMS', 'SO Minimi 7,62 mm', 'sms-so-minimi-762.jpg', 'FN Minimi 7.62mm heavy-barrel light machine gun with solid buttstock and folded bipod', '08-so-minimi.jpg', false],
+  ['SMS', 'Madsen Seater', 'sms-madsen-saetter.jpg', 'classic Madsen-Saetter 7.62mm belt-fed machine gun with perforated barrel shroud and bipod', '09-gpmg-fn-mag.jpg', false],
+  ['SMS', 'Pindad M2 A2', 'sms-pindad-m2-a2.jpg', 'heavy M2 Browning style .50 cal machine gun barrel and receiver profile with spade grip', '09-gpmg-fn-mag.jpg', false],
+  ['SMS', 'Pindad SM-5', 'sms-pindad-sm5.jpg', 'modern Pindad SM-5 .50 cal heavy machine gun receiver with thick vented barrel shroud and rear spade grip', '09-gpmg-fn-mag.jpg', false],
+
+  // B.9 SENJATA SPG
+  ['SPG', 'AGL CIS 40 mm', 'spg-agl-cis-40.jpg', 'CIS 40mm automatic grenade launcher receiver box with heavy barrel and rear spade grip', '11-gl-m203.jpg', false],
+  ['SPG', 'GL M203', 'spg-gl-m203.jpg', 'standalone 40mm M203 underbarrel grenade launcher with quadrant sight', '11-gl-m203.jpg', true],
+  ['SPG', 'Senjata SPG A1', 'spg-a1.jpg', 'Pindad SPG-1 / A1 40mm grenade launcher module with curved trigger housing and ribbed handguard', '11-gl-m203.jpg', false],
+  ['SPG', 'Senjata SPG A-1 V-4', 'spg-a1-v4.jpg', 'Pindad SPG-1A V4 40mm launcher attachment with Picatinny mounting bracket and ladder sight', '11-gl-m203.jpg', false],
+
+  // B.10 SENJATA SPR
+  ['SPR', 'SPR AW 95 Standard', 'spr-aw95.jpg', 'Accuracy International AW 95 bolt-action sniper rifle with thumbhole stock, scope, and folded bipod', '10-spr-aw98.jpg', false],
+  ['SPR', 'SPR AW 98 Standard', 'spr-aw98.jpg', 'Accuracy International AW 98 bolt-action sniper rifle with scope and folded bipod', '10-spr-aw98.jpg', true],
+  ['SPR', 'SPR AW Semi Supressed', 'spr-aw-semi-suppressed.jpg', 'Accuracy International AW sniper rifle with short barrel suppressor and mounted scope', '10-spr-aw98.jpg', false],
+  ['SPR', 'SPR AW Full Supressed', 'spr-aw-full-suppressed.jpg', 'Accuracy International AW sniper rifle with long integral full-length suppressor and scope', '10-spr-aw98.jpg', false],
+  ['SPR', 'SPR AX 308 Bolt', 'spr-ax308.jpg', 'Accuracy International AX308 modern tactical chassis bolt-action rifle with folding stock and long rail', '10-spr-aw98.jpg', false],
+  ['SPR', 'SPR AX 338', 'spr-ax338.jpg', 'Accuracy International AX338 long-range chassis bolt-action rifle with muzzle brake, scope, and bipod', '10-spr-aw98.jpg', false],
+  ['SPR', 'SPR AX 50', 'spr-ax50.jpg', 'Accuracy International AX50 .50 cal anti-materiel bolt-action rifle with large muzzle brake, long rail, and bipod', '10-spr-aw98.jpg', false],
+
+  // B.11 SENJATA STTB
+  ['STTB', 'STTB 82 mm', 'sttb-82mm.jpg', '82mm recoilless anti-tank cannon tube mounted on low folding tripod legs with side optical sight', '12-rl-strim-89.jpg', false],
+
+  // B.12 SENJATA MORTIR
+  ['Mortir', 'Mortir 60 mm Komando', 'mortir-60mm-komando.jpg', '60mm commando mortar tube with small baseplate and angled barrel facing up-right', '13-mortir-60mm-komando.jpg', true],
+  ['Mortir', 'Mortir 60 mm Tampela', 'mortir-60mm-tampela.jpg', '60mm Tampela infantry mortar on bipod mount with wide ground baseplate', '13-mortir-60mm-komando.jpg', false],
+  ['Mortir', 'Mortir 80/81 mm', 'mortir-80-81mm.jpg', '81mm medium infantry mortar tube supported by heavy A-frame bipod and large round baseplate', '13-mortir-60mm-komando.jpg', false],
+  ['Mortir', 'Mortir MO-1', 'mortir-mo1.jpg', 'Pindad MO-1 60mm commando mortar tube with compact carrying handle and small baseplate', '13-mortir-60mm-komando.jpg', false],
+
+  // B.13 SENJATA KHUSUS NON API
+  ['Non Api', 'Crossbow Type Turbo X', 'crossbow-turbo-x.jpg', 'modern tactical compound crossbow with scope, stock, and bow prod facing right', '14-crossbow-turbo-x.jpg', true],
+];
+
+const KEY = 'armorysync_other_weapons_done';
+let doneMap = JSON.parse(localStorage.getItem(KEY) || '{}');
+let activeCat = 'Semua';
+
+const categories = ['Semua', ...Array.from(new Set(ITEMS.map((i) => i[0])))];
+
+function saveDone() {
+  localStorage.setItem(KEY, JSON.stringify(doneMap));
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = ITEMS.filter((i) => doneMap[i[2]]).length;
+  document.getElementById('progressText').textContent = `${count} / ${ITEMS.length} selesai`;
+}
+
+async function copyText(text, btn, originalLabel, doneLabel) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  btn.textContent = doneLabel;
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = originalLabel;
+    btn.classList.remove('copied');
+  }, 1400);
+}
+
+function renderTabs() {
+  const tabsEl = document.getElementById('tabs');
+  tabsEl.innerHTML = '';
+  categories.forEach((cat) => {
+    const count = cat === 'Semua' ? ITEMS.length : ITEMS.filter((i) => i[0] === cat).length;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tab' + (activeCat === cat ? ' active' : '');
+    btn.textContent = `${cat} (${count})`;
+    btn.addEventListener('click', () => {
+      activeCat = cat;
+      renderTabs();
+      renderList();
+    });
+    tabsEl.appendChild(btn);
+  });
+}
+
+function renderList() {
+  const listEl = document.getElementById('list');
+  listEl.innerHTML = '';
+  const filtered = activeCat === 'Semua' ? ITEMS : ITEMS.filter((i) => i[0] === activeCat);
+
+  filtered.forEach(([cat, title, file, model, refFile, exists], idx) => {
+    const prompt = `Create a minimalist flat monochrome technical side-profile silhouette illustration of a ${model} facing right, centered horizontally on a pure solid white (#FFFFFF) background. Match the exact visual style of the attached reference image: solid dark navy (#0C2435) fill with clean, thin white internal cutout lines showing the key mechanical outline details. Pure solid white (#FFFFFF) background only. No text, no labels, no model names, no shadows, no gradients, no borders, no watermark. Landscape 16:9 composition, centered with generous whitespace margin.`;
+
+    const card = document.createElement('div');
+    card.className = 'card' + (doneMap[file] ? ' done' : '');
+
+    const top = document.createElement('div');
+    top.className = 'card-top';
+
+    const left = document.createElement('div');
+    left.className = 'left';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = Boolean(doneMap[file]);
+    cb.addEventListener('change', () => {
+      doneMap[file] = cb.checked;
+      card.classList.toggle('done', cb.checked);
+      saveDone();
+    });
+
+    const titleEl = document.createElement('span');
+    titleEl.className = 'title';
+    titleEl.textContent = `${idx + 1}. ${title}`;
+
+    const catEl = document.createElement('span');
+    catEl.className = 'badge-cat';
+    catEl.textContent = cat;
+
+    const fileEl = document.createElement('span');
+    fileEl.className = 'filename';
+    fileEl.textContent = file;
+    fileEl.title = 'Klik untuk copy nama file';
+    fileEl.addEventListener('click', () => copyText(file, fileEl, file, 'Copied!'));
+
+    left.append(cb, titleEl, catEl, fileEl);
+
+    if (exists) {
+      const refBadge = document.createElement('span');
+      refBadge.className = 'badge-ref';
+      refBadge.textContent = 'Sudah Ada';
+      left.appendChild(refBadge);
+    }
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'copy-btn';
+    copyBtn.textContent = 'Copy Prompt';
+    copyBtn.addEventListener('click', () => copyText(prompt, copyBtn, 'Copy Prompt', '✓ Tersalin'));
+
+    top.append(left, copyBtn);
+
+    const meta = document.createElement('div');
+    meta.className = 'meta-ref';
+    meta.innerHTML = `Attach referensi: <code>assets/weapon-refs/${refFile}</code>`;
+
+    const pre = document.createElement('pre');
+    pre.className = 'prompt';
+    pre.textContent = prompt;
+
+    card.append(top, meta, pre);
+    listEl.appendChild(card);
+  });
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  doneMap = {};
+  saveDone();
+  renderList();
+});
+
+renderTabs();
+renderList();
+updateProgress();
+</script>
+
+</body>
+</html>
