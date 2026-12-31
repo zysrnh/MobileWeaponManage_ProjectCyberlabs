@@ -19,83 +19,45 @@ export default function Login() {
 
     return (
         <>
-            <Head title="Login Admin" />
+            <Head title="Masuk — Inventaris Senjata" />
 
-            <div className="min-h-screen bg-[#DCE6EC] flex flex-col lg:flex-row">
-                {/* Panel Kiri: Identitas Sistem (Navy Blue Solid) */}
-                <aside className="bg-[#0B2534] text-white lg:w-[46%] p-8 sm:p-12 flex flex-col justify-between border-b-4 lg:border-b-0 lg:border-r-4 border-[#7A9159]">
-                    <div>
-                        <div className="inline-flex items-center gap-3">
-                            <div className="w-10 h-10 bg-[#264D5E] border border-[#88A084] flex items-center justify-center">
-                                <svg
-                                    className="w-5 h-5 text-[#DCE6EC]"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="square"
-                                    strokeLinejoin="miter"
-                                >
-                                    <path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z" />
-                                    <path d="M9 12l2 2 4-4" />
-                                </svg>
-                            </div>
-                            <div>
-                                <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9BBBD4]">
-                                    Website Admin
-                                </div>
-                                <div className="text-base font-bold tracking-tight text-white">
-                                    Inventaris Senjata
-                                </div>
-                            </div>
-                        </div>
+            <div className="min-h-screen w-full bg-[#061219] flex items-center justify-center p-4 sm:p-8">
+                {/* Main Login Card with Hero Artwork */}
+                <div
+                    className="relative w-full max-w-[1120px] min-h-[600px] sm:min-h-[640px] rounded-[20px] overflow-hidden border border-[#264D5E]/60 shadow-2xl flex items-center"
+                    style={{
+                        backgroundColor: '#050E14',
+                        backgroundImage: "url('/images/login-hero.jpg')",
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'right center',
+                        backgroundRepeat: 'no-repeat',
+                    }}
+                >
+                    {/* Subtle Left Darkening Overlay for Crisp Readability */}
+                    <div
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, rgba(6,19,27,0.92) 0%, rgba(11,37,52,0.72) 38%, rgba(5,14,20,0.08) 68%, rgba(5,14,20,0) 100%)',
+                        }}
+                    />
 
-                        <div className="mt-14 max-w-md">
-                            <div className="inline-block bg-[#264D5E] text-[#DCE6EC] text-[11px] font-semibold uppercase tracking-widest px-3 py-1 mb-5">
-                                Versi 1.0 • Akses Khusus Admin
-                            </div>
-                            <h1 className="text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-white">
-                                Kendali Stok &amp; Label QR Senjata Satuan
-                            </h1>
-                            <p className="mt-4 text-sm leading-relaxed text-[#9BBBD4]">
-                                Kelola pendataan setiap pucuk senjata berdasarkan kode unik,
-                                cetak label QR satuan maupun massal, dan pantau pergerakan
-                                stok secara langsung bersama aplikasi mobile petugas.
-                            </p>
-                        </div>
+                    {/* Subtle Top Brand Mark */}
+                    <div className="absolute top-7 left-8 sm:left-14 flex items-center gap-2.5 z-10">
+                        <span className="w-2.5 h-2.5 bg-[#7A9159] inline-block" />
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#9BBBD4]">
+                            Inventaris Senjata
+                        </span>
                     </div>
 
-                    <div className="mt-12 grid grid-cols-3 gap-3 max-w-md">
-                        <div className="bg-[#264D5E] border border-[#88A084]/40 p-3">
-                            <div className="text-xs font-bold text-white">4 Data Inti</div>
-                            <div className="mt-1 text-[11px] text-[#DCE6EC]">
-                                Kategori, Nama, Satuan, Kode
-                            </div>
-                        </div>
-                        <div className="bg-[#264D5E] border border-[#88A084]/40 p-3">
-                            <div className="text-xs font-bold text-white">Label QR</div>
-                            <div className="mt-1 text-[11px] text-[#DCE6EC]">
-                                Cetak Satuan &amp; Massal
-                            </div>
-                        </div>
-                        <div className="bg-[#264D5E] border border-[#88A084]/40 p-3">
-                            <div className="text-xs font-bold text-white">Real-Time</div>
-                            <div className="mt-1 text-[11px] text-[#DCE6EC]">
-                                Sinkron ke Mobile
-                            </div>
-                        </div>
-                    </div>
-                </aside>
-
-                {/* Panel Kanan: Form Login */}
-                <main className="flex-1 flex items-center justify-center p-6 sm:p-10">
-                    <div className="w-full max-w-md bg-white border border-[#9BBBD4] p-8 sm:p-10">
+                    {/* Left Side: Minimal Login Form */}
+                    <div className="relative z-10 w-full max-w-[440px] px-8 sm:px-14 py-16">
                         <div className="mb-8">
-                            <h2 className="text-2xl font-bold tracking-tight text-[#0B2534]">
-                                Masuk ke Dashboard
-                            </h2>
-                            <p className="mt-1.5 text-sm text-[#264D5E]">
-                                Silakan masukkan akun Admin untuk melanjutkan.
+                            <h1 className="text-[32px] font-bold tracking-tight text-white leading-tight">
+                                Masuk
+                            </h1>
+                            <p className="mt-2 text-sm text-[#9BBBD4]">
+                                Silakan lanjutkan untuk mengakses panel admin.
                             </p>
                         </div>
 
@@ -103,7 +65,7 @@ export default function Login() {
                             <div>
                                 <label
                                     htmlFor="email"
-                                    className="block text-xs font-semibold uppercase tracking-wider text-[#0B2534] mb-1.5"
+                                    className="block text-xs font-medium text-[#DCE6EC] mb-2"
                                 >
                                     Email
                                 </label>
@@ -114,27 +76,39 @@ export default function Login() {
                                     onChange={(e) => setData('email', e.target.value)}
                                     autoComplete="email"
                                     autoFocus
-                                    placeholder="admin@satuan.mil.id"
-                                    className={`w-full px-3.5 py-2.5 text-sm text-[#0B2534] bg-[#F4F7F9] border outline-none transition-colors ${
+                                    placeholder="Masukkan email admin"
+                                    className={`w-full h-12 px-5 rounded-full text-sm text-white placeholder-[#9BBBD4]/55 bg-[#0B2534]/45 border backdrop-blur-sm outline-none transition-colors ${
                                         errors.email
-                                            ? 'border-red-700 bg-red-50'
-                                            : 'border-[#9BBBD4] focus:border-[#0B2534] focus:bg-white'
+                                            ? 'border-red-400/80 focus:border-red-300'
+                                            : 'border-[#9BBBD4]/35 focus:border-[#9BBBD4]'
                                     }`}
                                 />
                                 {errors.email && (
-                                    <p className="mt-1.5 text-xs font-medium text-red-700">
+                                    <p className="mt-1.5 pl-4 text-xs text-red-300">
                                         {errors.email}
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label
-                                    htmlFor="password"
-                                    className="block text-xs font-semibold uppercase tracking-wider text-[#0B2534] mb-1.5"
-                                >
-                                    Password
-                                </label>
+                                <div className="flex items-center justify-between mb-2">
+                                    <label
+                                        htmlFor="password"
+                                        className="block text-xs font-medium text-[#DCE6EC]"
+                                    >
+                                        Password
+                                    </label>
+                                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[#9BBBD4] cursor-pointer select-none">
+                                        <input
+                                            type="checkbox"
+                                            checked={data.remember}
+                                            onChange={(e) => setData('remember', e.target.checked)}
+                                            className="w-3.5 h-3.5 accent-[#7A9159]"
+                                        />
+                                        <span>Ingat saya</span>
+                                    </label>
+                                </div>
+
                                 <div className="relative">
                                     <input
                                         id="password"
@@ -143,60 +117,55 @@ export default function Login() {
                                         onChange={(e) => setData('password', e.target.value)}
                                         autoComplete="current-password"
                                         placeholder="Masukkan password"
-                                        className={`w-full px-3.5 py-2.5 pr-16 text-sm text-[#0B2534] bg-[#F4F7F9] border outline-none transition-colors ${
+                                        className={`w-full h-12 pl-5 pr-12 rounded-full text-sm text-white placeholder-[#9BBBD4]/55 bg-[#0B2534]/45 border backdrop-blur-sm outline-none transition-colors ${
                                             errors.password
-                                                ? 'border-red-700 bg-red-50'
-                                                : 'border-[#9BBBD4] focus:border-[#0B2534] focus:bg-white'
+                                                ? 'border-red-400/80 focus:border-red-300'
+                                                : 'border-[#9BBBD4]/35 focus:border-[#9BBBD4]'
                                         }`}
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword((prev) => !prev)}
-                                        className="absolute right-0 top-0 h-full px-3 text-xs font-semibold text-[#264D5E] hover:text-[#0B2534]"
+                                        aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#9BBBD4]/75 hover:text-white transition-colors cursor-pointer"
                                     >
-                                        {showPassword ? 'Tutup' : 'Lihat'}
+                                        {showPassword ? (
+                                            <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                                                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                                                <line x1="1" y1="1" x2="23" y2="23" />
+                                            </svg>
+                                        ) : (
+                                            <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                                <circle cx="12" cy="12" r="3" />
+                                            </svg>
+                                        )}
                                     </button>
                                 </div>
                                 {errors.password && (
-                                    <p className="mt-1.5 text-xs font-medium text-red-700">
+                                    <p className="mt-1.5 pl-4 text-xs text-red-300">
                                         {errors.password}
                                     </p>
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-between pt-1">
-                                <label className="inline-flex items-center gap-2 text-xs text-[#264D5E] cursor-pointer select-none">
-                                    <input
-                                        type="checkbox"
-                                        checked={data.remember}
-                                        onChange={(e) => setData('remember', e.target.checked)}
-                                        className="w-4 h-4 accent-[#0B2534] border border-[#9BBBD4]"
-                                    />
-                                    <span>Ingat sesi login</span>
-                                </label>
-                                <span className="text-[11px] font-medium text-[#88A084]">
-                                    Koneksi Aman
-                                </span>
+                            <div className="pt-2">
+                                <button
+                                    type="submit"
+                                    disabled={processing}
+                                    className="w-full h-12 rounded-full bg-[#DCE6EC] hover:bg-white disabled:bg-[#88A084] text-[#0B2534] text-sm font-semibold tracking-wide transition-colors cursor-pointer disabled:cursor-not-allowed"
+                                >
+                                    {processing ? 'Memproses...' : 'Masuk'}
+                                </button>
                             </div>
-
-                            <button
-                                type="submit"
-                                disabled={processing}
-                                className="w-full bg-[#0B2534] hover:bg-[#264D5E] disabled:bg-[#88A084] text-white text-sm font-semibold py-3 px-4 transition-colors cursor-pointer disabled:cursor-not-allowed"
-                            >
-                                {processing ? 'Memproses...' : 'Masuk'}
-                            </button>
                         </form>
 
-                        <div className="mt-8 pt-5 border-t border-[#DCE6EC] flex items-center justify-between text-[11px] text-[#264D5E]">
-                            <span>Sistem Inventaris Senjata</span>
-                            <span className="inline-flex items-center gap-1.5 font-semibold text-[#7A9159]">
-                                <span className="w-2 h-2 bg-[#7A9159] inline-block" />
-                                Siap Operasional
-                            </span>
-                        </div>
+                        <p className="mt-8 text-center text-[11px] text-[#9BBBD4]/70">
+                            Akses khusus personel Admin yang berwenang.
+                        </p>
                     </div>
-                </main>
+                </div>
             </div>
         </>
     );
