@@ -1,0 +1,187 @@
+================================================================================
+DATA REKAPITULASI KOMODITI SENJATA (SUMBER: LAMPIRAN BENTUK -16, HAL. 15–191)
+KOTAMA   : KOPASSUS
+SATUAN   : PUSDIKLATPASSUS
+TRIWULAN : IV (EMPAT) TA 2026
+================================================================================
+
+CATATAN PEMBAGIAN DOKUMEN (TOTAL 271 HALAMAN):
+- Hal. 01–14  : KOMODITI KENDARAAN  (BUKAN senjata)
+- Hal. 15–18  : KOMODITI SENJATA    (Rekapitulasi Materiel Satuan)  <-- MASUK SENJATA
+- Hal. 19–191 : KOMODITI SENJATA    (Daftar Nominatif + Nomor Seri) <-- MASUK SENJATA
+- Hal. 192–268: KOMODITI OPTIK      (Teropong, NVG, Kompas, GPS, Thermal, Rangefinder, Teleskop/Red Sight)
+- Hal. 268–271: KOMODITI MUHANDAK   (Munisi, Granat, TNT/C-4, Detonator, Sumbu)
+
+================================================================================
+FIELD YANG TERDAPAT DI DOKUMEN ASLI & KEBUTUHAN SISTEM
+================================================================================
+A. Field di Tabel Rekapitulasi (Hal. 15–18):
+   - No / Sub-kategori
+   - No Kat/Kode          (di dokumen banyak yang kosong)
+   - Nama Materiel        (jenis/model senjata)
+   - Satuan               (umumnya "Pucuk"; khusus Silencer di nominatif "Buah")
+   - Menurut TOP/DSPP     (TIDAK dipakai di v1.0 sesuai PRD)
+   - Persediaan TW III    (TIDAK dipakai di v1.0 sesuai PRD)
+   - Tambah               (TIDAK dipakai di v1.0 sesuai PRD)
+   - Kurang               (TIDAK dipakai di v1.0 sesuai PRD)
+   - Persediaan Sekarang  (dipakai sebagai Jumlah Awal saat pendataan v1.0)
+   - Kondisi: B (Baik), RR (Rusak Ringan), RB (Rusak Berat)
+   - Ket (Keterangan, mis. "Proses Pencarian = 1")
+
+B. Field di Tabel Daftar Nominatif (Hal. 19–191):
+   - No
+   - Kode
+   - Nama Materiel
+   - Merk / Type          (di dokumen banyak yang kosong)
+   - Satuan
+   - Nomor Senjata        (KODE UNIK per pucuk -> contoh: BH.EA 017771)
+   - Kondisi: B / RR / RB
+   - Ket                  (mis. "Proses Pencarian", "Proses ADK = 500 Pucuk")
+
+C. Field Minimal yang Dibutuhkan di Sistem (Sesuai PRD v1.0):
+   - Kategori Barang      (contoh: JAT ORGANIK, JAT PENDIDIKAN - PISTOL, dst.)
+   - Nama Barang          (contoh: Pistol G-2 Combat)
+   - Satuan               (contoh: Pucuk)
+   - Kode Barang          (unik per unit / dari kolom Nomor Senjata)
+   - [Opsional v1.1+] Kondisi (B / RR / RB), Merk/Type, Keterangan
+
+================================================================================
+DAFTAR LENGKAP KOMODITI SENJATA (HAL. 15–18)
+Format: Nama Materiel | Satuan | Persediaan Sekarang | B | RR | RB | Keterangan
+================================================================================
+
+[A] JAT ORGANIK
+1.  Pistol G-2 Combat                       | Pucuk | 804 | 784 |  20 |   - | -
+2.  Pistol Tanfoglio                        | Pucuk |   1 |   1 |   - |   - | -
+3.  Senapan Caracal 816                     | Pucuk | 502 | 502 |   - |   - | Nominatif ket: Proses ADK = 500 Pucuk
+
+[B] JAT PENDIDIKAN
+
+--- B.1 PISTOL (termasuk PM / SMG & Silencer) ---
+a.  Pistol Isyarat                          | Pucuk |  39 |  35 |   4 |   - | -
+b.  Pistol Sig Sauer P.226                  | Pucuk | 101 |  51 |  50 |   - | -
+c.  Silencer Sig Sauer                      | Pucuk |   4 |   4 |   - |   - | Di nominatif satuan tertulis "Buah"
+d.  Pistol P.2 Pindad                       | Pucuk |   6 |   6 |   - |   - | -
+e.  Pistol Jericho                          | Pucuk |   5 |   5 |   - |   - | -
+f.  Pistol Berreta                          | Pucuk |   2 |   2 |   - |   - | -
+g.  Pistol Glock 17 Gen-4                   | Pucuk |  58 |  58 |   - |   - | -
+h.  Pistol Glock 34 Gen-4                   | Pucuk |   5 |   5 |   - |   - | -
+i.  Pistol Canik TP SF                      | Pucuk | 194 | 194 |   - |   - | -
+j.  Pistol HK P-7                           | Pucuk |  44 |  44 |   - |   - | -
+k.  Pistol M1911 A1 USA Cal. 45             | Pucuk |  50 |  50 |   - |   - | -
+l.  PM Cal.45 USA/Thomson                   | Pucuk |  25 |   - |   - |  25 | -
+m.  PM 1 Pindad                             | Pucuk | 115 |  73 |  37 |   5 | -
+n.  PM HK MP-5 SD-2                         | Pucuk |   5 |   5 |   - |   - | -
+o.  PM HK MP-5 PDW                          | Pucuk |   1 |   1 |   - |   - | -
+p.  MP.5 K Turki 9 mm                       | Pucuk |  10 |   7 |   3 |   - | -
+q.  MP.5 A-3 Turki 9 mm                     | Pucuk |  10 |   7 |   3 |   - | -
+q2. MP-9                                    | Pucuk |   5 |   5 |   - |   - | Penomoran asli ganda huruf "q"
+r.  HK MP.5 Jerman                          | Pucuk |  10 |  10 |   - |   - | -
+s.  HK MP.5 Jerman Popor tetap              | Pucuk |  10 |  10 |   - |   - | -
+t.  HK MP-7 A1 Sub Mesin Gun                | Pucuk |   5 |   5 |   - |   - | -
+
+--- B.2 SENAPAN ---
+a.  Senapan SS1-V1                          | Pucuk | 638 | 638 |   - |   - | -
+b.  Senapan SS2-V1                          | Pucuk | 726 | 281 |  19 | 426 | -
+c.  Senapan SS2-V4                          | Pucuk | 310 | 164 | 145 |   - | Proses Pencarian = 1 (Kurang: 1)
+d.  Senapan SS2 V4 A2                       | Pucuk | 800 | 800 |   - |   - | Nominatif no 799-800 tertulis SS2-V2 A2
+e.  Senapan AK-47 Popor tetap               | Pucuk | 530 | 495 |  35 |   - | -
+f.  Senapan AK-47 Popor lipat               | Pucuk |  30 |  30 |   - |   - | -
+g.  Senapan AR-15                           | Pucuk |   7 |   7 |   - |   - | -
+h.  Senapan SKS                             | Pucuk |  12 |  12 |   - |   - | -
+i.  Senapan LE Chrom                        | Pucuk |   7 |   - |   7 |   - | -
+j.  Senapan LE MK-III Cal.303               | Pucuk | 538 |   - |   - | 538 | -
+k.  Senapan SP.3                            | Pucuk | 350 | 334 |   - |  16 | -
+l.  Senapan SIG SG-552                      | Pucuk |   5 |   5 |   - |   - | -
+m.  Senapan SIG 516 CQB                     | Pucuk |  10 |  10 |   - |   - | -
+n.  Senapan HK-416 A3 D16,5"                | Pucuk |   5 |   5 |   - |   - | -
+o.  Senapan DRD Aptus                       | Pucuk |   1 |   1 |   - |   - | -
+
+--- B.3 SENAPAN ANGIN ---
+a.  Hammerli 5,5 mm                         | Pucuk |  10 |  10 |   - |   - | Di nominatif tercatat RR = 10
+
+--- B.4 JAT ALINS/BELAHAN ---
+a.  M 16 A1 Belahan                         | Pucuk |   1 |   1 |   - |   - | -
+b.  M 16 A1 Nitor                           | Pucuk |   6 |   - |   - |   6 | -
+c.  FN FNC Belahan                          | Pucuk |   1 |   1 |   - |   - | -
+d.  FN Minimi Belahan                       | Pucuk |   1 |   1 |   - |   - | -
+e.  FN-46 Belahan                           | Pucuk |   4 |   4 |   - |   - | -
+f.  Madsen Saetter Belahan                  | Pucuk |   2 |   2 |   - |   - | -
+g.  Pistol P1 Pindad Belahan                | Pucuk |   2 |   2 |   - |   - | -
+h.  Pistol P1 Pindad Nitor                  | Pucuk |   4 |   - |   - |   4 | -
+i.  Pistol Sig Sauer P.226 Nitor            | Pucuk |   8 |   - |   - |   8 | -
+j.  PM-1 Pindad Belahan                     | Pucuk |   3 |   3 |   - |   - | -
+k.  SP-1                                    | Pucuk |   2 |   2 |   - |   - | -
+l.  SP-2                                    | Pucuk |   3 |   3 |   - |   - | -
+m.  SP-3                                    | Pucuk |   5 |   5 |   - |   - | -
+n.  Senapan SS1 V1 Belahan                  | Pucuk |   4 |   4 |   - |   - | -
+o.  Senapan SS1 V1 Nitor                    | Pucuk |  12 |   - |   - |  12 | -
+p.  Senapan SS1 V5                          | Pucuk |   2 |   2 |   - |   - | -
+q.  Senapan SS2 V1                          | Pucuk |   2 |   2 |   - |   - | -
+
+--- B.5 SHOT GUN ---
+a.  Senapan Shot Gun Benelli                | Pucuk |  55 |  43 |   - |  12 | -
+b.  Fabarm Martial Pistola 11"              | Pucuk |  10 |  10 |   - |   - | -
+
+--- B.6 SENJATA SLT ---
+a.  RL Strim 89                             | Pucuk |   3 |   3 |   - |   - | -
+b.  Laras SUB Kaliber Strim                 | Pucuk |   3 |   3 |   - |   - | -
+
+--- B.7 SENJATA SMR ---
+a.  SO Minimi Kal. 5,56 mm                  | Pucuk |  17 |   6 |   - |  11 | -
+b.  SMR PARA LMG SELECT FIRE (OOW 249)      | Pucuk |   8 |   4 |   4 |   - | -
+
+--- B.8 SENJATA SMS ---
+a.  GPMG                                    | Pucuk |  13 |  11 |   2 |   - | -
+b.  SO Minimi 7,62 mm                       | Pucuk |  25 |  19 |   6 |   - | -
+c.  Madsen Seater                           | Pucuk |  39 |  32 |   - |   7 | -
+d.  Pindad M2 A2                            | Pucuk |   2 |   2 |   - |   - | -
+e.  Pindad SM-5                             | Pucuk |   2 |   2 |   - |   - | -
+
+--- B.9 SENJATA SPG ---
+a.  AGL CIS 40 mm                           | Pucuk |   4 |   4 |   - |   - | -
+b.  GL M203                                 | Pucuk |   2 |   2 |   - |   - | -
+c.  Senjata SPG A1                          | Pucuk |  20 |  11 |   - |   9 | -
+d.  Senjata SPG A-1 V-4                     | Pucuk |  20 |  12 |   - |   8 | -
+
+--- B.10 SENJATA SPR ---
+b.  SPR AW 95 Standard                      | Pucuk |   8 |   8 |   - |   - | Urutan asli mulai huruf "b"
+c.  SPR AW 98 Standard                      | Pucuk |  53 |  53 |   - |   - | -
+d.  SPR AW Semi Supressed                   | Pucuk |   2 |   2 |   - |   - | -
+e.  SPR AW Full Supressed                   | Pucuk |   3 |   3 |   - |   - | -
+f.  SPR AX 308 Bolt                         | Pucuk |   2 |   2 |   - |   - | -
+g.  SPR AX 338                              | Pucuk |   3 |   3 |   - |   - | -
+h.  SPR AX 50                               | Pucuk |   1 |   1 |   - |   - | -
+
+--- B.11 SENJATA STTB ---
+a.  STTB 82 mm                              | Pucuk |   2 |   2 |   - |   - | -
+
+--- B.12 SENJATA MORTIR ---
+a.  Mortir 60 mm Komando                    | Pucuk |  18 |  13 |   5 |   - | -
+b.  Mortir 60 mm Tampela                    | Pucuk |   1 |   1 |   - |   - | -
+c.  Mortir 80/81 mm                         | Pucuk |   2 |   2 |   - |   - | -
+d.  Mortir MO-1                             | Pucuk |   6 |   6 |   - |   - | -
+
+--- B.13 SENJATA KHUSUS NON API ---
+a.  Crossbow Type Turbo X                   | Pucuk |  37 |  37 |   - |   - | -
+
+================================================================================
+CATATAN ANOMALI DATA DI DOKUMEN (PENTING SAAT IMPORT / INPUT MASSAL!)
+================================================================================
+1. Nomor seri ganda di daftar nominatif:
+   - Pistol G-2 Combat: No 144–182 tercatat 2 kali (hal. 23 & 24).
+   - Pistol Mitraliur P.1 Pindad: No 74 & 75 sama-sama "70.15562" (hal. 70).
+   - Senapan SS2-V1: No 25 & 131 sama-sama "AH.CP 006025" (hal. 90 & 93).
+   - Senapan SS2-V4 A2: No 367 muncul dua kali "CE.CS 070714" (hal. 126).
+   - Senapan Shot Gun Benelli: No 38 & 44 sama-sama "242924" (hal. 181).
+2. Ada unit tanpa nomor seri:
+   - Senapan LE Enfield MK-III no 272: "Tanpa Nomor" (hal. 159).
+   - FN.46 Belahan no 4: "Tidak ada No Seri" (hal. 177).
+3. Ada perbedaan angka/status antara Rekap & Nominatif:
+   - Senapan Angin Hammerli 5,5 mm: Rekap B=10, Nominatif RR=10.
+   - Pistol P1 Pindad Nitor: Rekap RB=4, Nominatif B=4.
+   - Silencer Sig Sauer: Rekap Satuan "Pucuk", Nominatif Satuan "Buah".
+   - Senapan SS2-V4 no 301 ("BI CS 029278"): status "Proses Pencarian".
+4. Penamaan & penomoran tidak rapi:
+   - Spasi tidak konsisten pada nomor seri (contoh: "BH.EA  017635", "BH.EA018060").
+   - Sistem sebaiknya melakukan trim spasi ganda otomatis & deteksi duplikat saat bulk paste.
