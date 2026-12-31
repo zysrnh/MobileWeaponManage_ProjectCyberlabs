@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Pack Gemini — Kategori Pistol</title>
+<style>
+  :root {
+    --navy: #0C2435;
+    --navy-700: #264B5D;
+    --olive: #7A9159;
+    --bg: #EEF2F5;
+    --surface: #FFFFFF;
+    --border: #E2E8EE;
+    --muted: #557083;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 24px 20px 28px;
+    border-bottom: 4px solid var(--olive);
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin-top: 4px; font-size: 13.5px; color: #DCE6EC; }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 18px auto 14px;
+    box-shadow: 0 1px 2px rgba(12,36,53,.05), 0 4px 12px rgba(12,36,53,.06);
+    font-size: 13px;
+  }
+  .bar code {
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+  .progress { font-weight: 700; color: var(--navy-700); white-space: nowrap; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(12,36,53,.05), 0 4px 12px rgba(12,36,53,.06);
+    transition: opacity 150ms ease, border-color 150ms ease;
+  }
+  .card.done { opacity: 0.6; border-color: var(--olive); }
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .left { display: flex; align-items: center; gap: 10px; }
+  .left input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--olive); cursor: pointer; }
+  .title { font-size: 15px; font-weight: 700; }
+  .filename {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    background: var(--bg);
+    color: var(--navy-700);
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .filename:hover { border-color: var(--navy-700); }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  button.copy-btn {
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms ease;
+  }
+  button.copy-btn:hover { background: var(--navy-700); }
+  button.copy-btn:active { transform: scale(0.96); }
+  button.copy-btn.copied { background: var(--olive); }
+  pre.prompt {
+    background: #F6F8FA;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--navy);
+    user-select: all;
+  }
+  .btn-reset {
+    background: var(--bg);
+    color: var(--navy);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-reset:hover { background: var(--border); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Prompt Pack Gemini — Kategori Pistol &amp; PM/SMG</h1>
+    <p>Klik <strong>Copy Prompt</strong> buat salin sekali klik. Centang tiap item biar progress tersimpan otomatis di browser.</p>
+  </div>
+</header>
+
+<div class="wrap" style="padding: 0 20px;">
+  <div class="bar">
+    <div>
+      Referensi wajib di Gemini: <code>assets/weapon-refs/01-pistol-g2-combat.jpg</code> &bull;
+      Klik badge nama file untuk copy nama file.
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="progress" id="progressText">0 / 22 selesai</span>
+      <button class="btn-reset" id="resetBtn" type="button">Reset Centang</button>
+    </div>
+  </div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const ITEMS = [
+  ['01. Pistol Tanfoglio', 'pistol-tanfoglio.jpg', 'Tanfoglio Stock II / Witness competition semi-automatic pistol'],
+  ['02. Pistol Isyarat', 'pistol-isyarat.jpg', 'single-shot break-action military flare pistol (wider short barrel)'],
+  ['03. Pistol Sig Sauer P.226', 'pistol-sig-sauer-p226.jpg', 'Sig Sauer P226 semi-automatic pistol with accessory rail'],
+  ['04. Silencer Sig Sauer', 'silencer-sig-sauer.jpg', 'cylindrical tactical pistol suppressor / silencer tube'],
+  ['05. Pistol P.2 Pindad', 'pistol-p2-pindad.jpg', 'Pindad P2 9mm semi-automatic service pistol'],
+  ['06. Pistol Jericho', 'pistol-jericho.jpg', 'IWI Jericho 941 steel-frame semi-automatic pistol'],
+  ['07. Pistol Berreta', 'pistol-beretta.jpg', 'Beretta 92FS open-slide semi-automatic pistol'],
+  ['08. Pistol Glock 17 Gen-4', 'pistol-glock-17-gen4.jpg', 'Glock 17 Gen 4 polymer-frame semi-automatic pistol'],
+  ['09. Pistol Glock 34 Gen-4', 'pistol-glock-34-gen4.jpg', 'Glock 34 Gen 4 long-slide tactical competition pistol'],
+  ['10. Pistol Canik TP SF', 'pistol-canik-tp-sf.jpg', 'Canik TP9 SF striker-fired semi-automatic pistol'],
+  ['11. Pistol HK P-7', 'pistol-hk-p7.jpg', 'Heckler & Koch P7 squeeze-cocker compact pistol'],
+  ['12. Pistol M1911 A1 USA Cal. 45', 'pistol-m1911-a1.jpg', 'Colt M1911 A1 .45 ACP classic semi-automatic pistol'],
+  ['13. PM Cal.45 USA/Thomson', 'pm-thompson.jpg', 'classic Thompson M1A1 submachine gun with fixed stock and straight magazine'],
+  ['14. PM 1 Pindad', 'pm1-pindad.jpg', 'Pindad PM-1 submachine gun with wire folding stock and vertical magazine'],
+  ['15. PM HK MP-5 SD-2', 'pm-hk-mp5-sd2.jpg', 'HK MP5SD2 integrally suppressed submachine gun with fixed stock'],
+  ['16. PM HK MP-5 PDW', 'pm-hk-mp5-pdw.jpg', 'HK MP5K-PDW compact submachine gun with side-folding stock and vertical foregrip'],
+  ['17. MP.5 K Turki 9 mm', 'mp5k-turki.jpg', 'compact HK MP5K submachine gun without buttstock and with vertical foregrip'],
+  ['18. MP.5 A-3 Turki 9 mm', 'mp5a3-turki.jpg', 'HK MP5A3 submachine gun with retractable sliding stock and curved magazine'],
+  ['19. MP-9', 'mp9.jpg', 'B&T MP9 compact tactical submachine gun with folded side stock and integrated foregrip'],
+  ['20. HK MP.5 Jerman', 'hk-mp5-jerman.jpg', 'standard HK MP5 submachine gun with retractable stock and curved magazine'],
+  ['21. HK MP.5 Jerman Popor Tetap', 'hk-mp5-jerman-tetap.jpg', 'HK MP5A2 submachine gun with solid fixed buttstock and curved magazine'],
+  ['22. HK MP-7 A1 Sub Mesin Gun', 'hk-mp7-a1.jpg', 'HK MP7A1 personal defense weapon with compact folding grip and telescoping stock'],
+];
+
+const KEY = 'armorysync_pistol_prompt_done';
+let doneMap = JSON.parse(localStorage.getItem(KEY) || '{}');
+
+function saveDone() {
+  localStorage.setItem(KEY, JSON.stringify(doneMap));
+  updateProgress();
+}
+
+function updateProgress() {
+  const count = ITEMS.filter(([, file]) => doneMap[file]).length;
+  document.getElementById('progressText').textContent = `${count} / ${ITEMS.length} selesai`;
+}
+
+async function copyText(text, btn, originalLabel, doneLabel) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  btn.textContent = doneLabel;
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = originalLabel;
+    btn.classList.remove('copied');
+  }, 1400);
+}
+
+const listEl = document.getElementById('list');
+ITEMS.forEach(([title, file, model]) => {
+  const prompt = `Create a minimalist flat monochrome technical side-profile silhouette illustration of a ${model} facing right, centered horizontally on a pure solid white (#FFFFFF) background. Match the exact visual style of the attached reference image: solid dark navy (#0C2435) fill with clean, thin white internal cutout lines showing the slide/receiver, trigger guard, magazine, and grip details. Pure solid white (#FFFFFF) background only. No text, no labels, no model names, no shadows, no gradients, no borders, no watermark. Landscape 16:9 composition, centered with generous whitespace margin.`;
+
+  const card = document.createElement('div');
+  card.className = 'card' + (doneMap[file] ? ' done' : '');
+
+  const top = document.createElement('div');
+  top.className = 'card-top';
+
+  const left = document.createElement('div');
+  left.className = 'left';
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox';
+  cb.checked = Boolean(doneMap[file]);
+  cb.addEventListener('change', () => {
+    doneMap[file] = cb.checked;
+    card.classList.toggle('done', cb.checked);
+    saveDone();
+  });
+
+  const titleEl = document.createElement('span');
+  titleEl.className = 'title';
+  titleEl.textContent = title;
+
+  const fileEl = document.createElement('span');
+  fileEl.className = 'filename';
+  fileEl.textContent = file;
+  fileEl.title = 'Klik untuk copy nama file';
+  fileEl.addEventListener('click', () => copyText(file, fileEl, file, 'Copied!'));
+
+  left.append(cb, titleEl, fileEl);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'copy-btn';
+  copyBtn.textContent = 'Copy Prompt';
+  copyBtn.addEventListener('click', () => copyText(prompt, copyBtn, 'Copy Prompt', '✓ Tersalin'));
+
+  actions.appendChild(copyBtn);
+  top.append(left, actions);
+
+  const pre = document.createElement('pre');
+  pre.className = 'prompt';
+  pre.textContent = prompt;
+
+  card.append(top, pre);
+  listEl.appendChild(card);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  doneMap = {};
+  document.querySelectorAll('.card').forEach((c) => c.classList.remove('done'));
+  document.querySelectorAll('.card input[type="checkbox"]').forEach((cb) => (cb.checked = false));
+  saveDone();
+});
+
+updateProgress();
+</script>
+
+</body>
+</html>
