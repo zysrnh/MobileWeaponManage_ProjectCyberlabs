@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Perbaikan — 6 Senjata Lengkap</title>
+<style>
+  :root {
+    --navy: #0C2435;
+    --navy-700: #264B5D;
+    --olive: #7A9159;
+    --bg: #EEF2F5;
+    --surface: #FFFFFF;
+    --border: #E2E8EE;
+    --muted: #557083;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 24px 20px 26px;
+    border-bottom: 4px solid var(--olive);
+  }
+  .wrap { max-width: 940px; margin: 0 auto; }
+  header h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  header p { margin-top: 4px; font-size: 13.5px; color: #DCE6EC; }
+  .bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 18px auto 14px;
+    font-size: 13px;
+    box-shadow: 0 1px 2px rgba(12,36,53,.05), 0 4px 12px rgba(12,36,53,.06);
+  }
+  .bar code { background: var(--bg); padding: 2px 6px; border-radius: 6px; font-size: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 2px rgba(12,36,53,.05), 0 4px 12px rgba(12,36,53,.06);
+  }
+  .card-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .title { font-size: 15px; font-weight: 700; }
+  .old { font-size: 12px; color: var(--muted); }
+  .old code { background: var(--bg); padding: 1px 5px; border-radius: 4px; color: var(--navy); }
+  button.copy-btn {
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 120ms ease, transform 120ms ease;
+  }
+  button.copy-btn:hover { background: var(--navy-700); }
+  button.copy-btn:active { transform: scale(0.96); }
+  button.copy-btn.copied { background: var(--olive); }
+  pre.prompt {
+    background: #F6F8FA;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 12.4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--navy);
+    user-select: all;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Prompt Perbaikan — 6 Senjata (Full Standalone / Tripod)</h1>
+    <p>Supaya tidak terlihat seperti potongan/kepala saja: GL &amp; SPG dilengkapi rangka + popor utuh, AGL / M2 A2 / SM-5 dilengkapi tripod utuh.</p>
+  </div>
+</header>
+
+<div class="wrap" style="padding: 0 20px;">
+  <div class="bar">
+    Attach referensi gaya dari <code>assets/weapon-refs/09-gpmg-fn-mag.jpg</code> (untuk AGL/M2/SM-5) atau <code>assets/weapon-refs/03-senapan-caracal-816.jpg</code> (untuk GL/SPG), lalu copy–paste satu per satu di Gemini.
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+const ITEMS = [
+  ['1. GL M203 (Full Standalone)', '053e06660a', 'spg-gl-m203.jpg', 'complete standalone 40mm M203 grenade launcher mounted on a full tactical stock chassis with pistol grip, retractable buttstock, sliding tube barrel, and quadrant sight'],
+  ['2. Senjata SPG A1 (Full Standalone)', '076d58e9b0', 'spg-a1.jpg', 'complete standalone Pindad SPG-1 / A1 40mm grenade launcher fitted with a full pistol grip, fixed rear shoulder buttstock, trigger housing, and ladder sight'],
+  ['3. Senjata SPG A-1 V-4 (Full Standalone)', '973f830b98', 'spg-a1-v4.jpg', 'complete standalone Pindad SPG-1A V4 40mm grenade launcher mounted on a sleek carbine rail frame with adjustable buttstock, pistol grip, and flip-up sight'],
+  ['4. AGL CIS 40 mm (Dengan Tripod)', '0c71e331ff', 'spg-agl-cis-40.jpg', 'complete CIS 40mm automatic grenade launcher with rear spade grip and ammunition box mounted firmly on a full three-legged military tripod stand'],
+  ['5. Pindad M2 A2 (Dengan Tripod)', '12327e4c52', 'sms-pindad-m2-a2.jpg', 'complete heavy M2 A2 .50 cal machine gun with vented barrel shroud, rear spade grip, and long heavy barrel mounted on a full M3 tripod stand'],
+  ['6. Pindad SM-5 (Dengan Tripod)', '3de8512238', 'sms-pindad-sm5.jpg', 'complete modern Pindad SM-5 .50 cal heavy machine gun with fluted barrel, large muzzle brake, carry handle, and rear spade grip mounted on a full three-legged heavy tripod stand'],
+];
+
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  btn.textContent = '✓ Tersalin';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = 'Copy Prompt';
+    btn.classList.remove('copied');
+  }, 1400);
+}
+
+const listEl = document.getElementById('list');
+ITEMS.forEach(([title, oldHash, target, model]) => {
+  const prompt = `Create a minimalist flat monochrome technical side-profile silhouette illustration of a ${model} facing right, fully visible from end to end and centered horizontally on a pure solid white (#FFFFFF) background. Match the exact visual style of the attached reference image: solid dark navy (#0C2435) fill with clean, thin white internal cutout lines showing the key mechanical outline details. Pure solid white (#FFFFFF) background only. No text, no labels, no model names, no shadows, no gradients, no borders, no watermark. Landscape 16:9 composition, centered with generous whitespace margin.`;
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `
+    <div class="card-top">
+      <div>
+        <div class="title">${title}</div>
+        <div class="old">Ganti file lama: <code>${oldHash}</code> &rarr; simpan sebagai <code>${target}</code></div>
+      </div>
+      <button type="button" class="copy-btn">Copy Prompt</button>
+    </div>
+    <pre class="prompt">${prompt}</pre>
+  `;
+  card.querySelector('button').addEventListener('click', (e) => copyText(prompt, e.currentTarget));
+  listEl.appendChild(card);
+});
+</script>
+
+</body>
+</html>
