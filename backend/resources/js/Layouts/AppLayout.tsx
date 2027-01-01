@@ -1,13 +1,13 @@
 import { Button } from '@/Components/Button';
 import {
     BellBoldDuotone,
+    ClockCircleBoldDuotone,
     CloseLinear,
     HamburgerMenuBoldDuotone,
     Home2BoldDuotone,
     QrCodeBoldDuotone,
     ShieldBoldDuotone,
     TagBoldDuotone,
-    TransferHorizontalBoldDuotone,
 } from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
@@ -38,7 +38,7 @@ const NAV_ITEMS = [
     { key: 'weapons', label: 'Data Senjata', href: '/weapons', icon: ShieldBoldDuotone },
     { key: 'categories', label: 'Kategori', href: '/categories', icon: TagBoldDuotone },
     { key: 'qr', label: 'Cetak QR', href: '/qr-print', icon: QrCodeBoldDuotone },
-    { key: 'transaksi', label: 'Transaksi', href: null, icon: TransferHorizontalBoldDuotone },
+    { key: 'history', label: 'History', href: '/history', icon: ClockCircleBoldDuotone },
 ];
 
 export function AppLayout({ title, heading, actions, children }: AppLayoutProps) {

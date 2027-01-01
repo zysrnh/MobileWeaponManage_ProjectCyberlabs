@@ -4,6 +4,7 @@ import { EmptyState } from '@/Components/EmptyState';
 import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
+    AddCircleBoldDuotone,
     ArrowLeftBoldDuotone,
     ArrowRightBoldDuotone,
     CloseLinear,
@@ -332,13 +333,22 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                         )}
                                     </span>
 
-                                    <Link
-                                        href={`/weapons/${weapon.id}`}
-                                        className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-navy hover:bg-navy-700 text-white text-[12px] font-semibold"
-                                    >
-                                        <EyeBoldDuotone size={15} />
-                                        <span>Detail &amp; Stok</span>
-                                    </Link>
+                                    <div className="flex items-center gap-1.5 shrink-0">
+                                        <Link
+                                            href={`/weapons/${weapon.id}/stock`}
+                                            className="btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] bg-white hover:bg-[#EEF2F5] border border-border text-navy text-[12px] font-semibold"
+                                        >
+                                            <AddCircleBoldDuotone size={14} className="text-olive" />
+                                            <span>Kelola Stok</span>
+                                        </Link>
+                                        <Link
+                                            href={`/weapons/${weapon.id}`}
+                                            className="btn-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] bg-navy hover:bg-navy-700 text-white text-[12px] font-semibold"
+                                        >
+                                            <EyeBoldDuotone size={14} />
+                                            <span>Detail</span>
+                                        </Link>
+                                    </div>
                                 </div>
                             </article>
                         ))}

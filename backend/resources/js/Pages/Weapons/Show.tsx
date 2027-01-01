@@ -17,8 +17,8 @@ import {
     MagnifierBoldDuotone,
     QrCodeBoldDuotone,
 } from '@icons-d2/react';
-import { Link, router } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 
 interface UnitItem {
     id: number;
@@ -87,8 +87,17 @@ function renderLinkContent(label: string) {
 }
 
 export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps) {
+    const page = usePage<{
+        flash?: { success?: string | null };
+        errors?: Record<string, string>;
+    }>();
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
+    const [borrowUnit, setBorrowUnit] = useState<UnitItem | null>(null);
+    const [borrowerName, setBorrowerName] = useState('');
+    const [borrowerUnit, setBorrowerUnit] = useState('');
+    const [borrowNotes, setBorrowNotes] = useState('');
+    const [submittingBorrow, setSubmittingBorrow] = useState(false);
     const isFirstRender = useRef(true);
 
     useEffect(() => {
@@ -115,6 +124,39 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
     const handleReset = () => {
         setSearch('');
         setStatus('');
+    };
+
+    const handleBorrowSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!borrowUnit || !borrowerName.trim() || submittingBorrow) return;
+
+        setSubmittingBorrow(true);
+        router.post(
+            `/weapons/${weapon.id}/units/${borrowUnit.id}/borrow`,
+            {
+                borrower_name: borrowerName.trim(),
+                borrower_unit: borrowerUnit.trim() || null,
+                notes: borrowNotes.trim() || null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setBorrowUnit(null);
+                    setBorrowerName('');
+                    setBorrowerUnit('');
+                    setBorrowNotes('');
+                },
+                onFinish: () => setSubmittingBorrow(false),
+            },
+        );
+    };
+
+    const handleReturnUnit = (unit: UnitItem) => {
+        router.post(
+            `/weapons/${weapon.id}/units/${unit.id}/return`,
+            {},
+            { preserveScroll: true },
+        );
     };
 
     const statusOptions = [
@@ -150,6 +192,14 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                 </>
             }
         >
+            {/* Feedback Banner */}
+            {page.props.flash?.success && (
+                <div className="animate-fade-up mb-5 rounded-[10px] bg-olive text-white px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-semibold shadow-[var(--shadow-card)]">
+                    <CheckCircleBoldDuotone size={20} className="shrink-0" />
+                    <span>{page.props.flash.success}</span>
+                </div>
+            )}
+
             {/* Weapon Summary + Stock Overview Card */}
             <Card className="animate-fade-up mb-5 p-5 rounded-[10px]">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -311,8 +361,30 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
 
                                     <div className="text-[11px] text-text-secondary">
                                         {unit.last_transaction_at
-                                            ? `Terakhir scan: ${unit.last_transaction_at}`
+                                            ? `Terakhir: ${unit.last_transaction_at}`
                                             : 'Belum pernah keluar'}
+                                    </div>
+
+                                    <div className="pt-1">
+                                        {unit.status === 'tersedia' ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => setBorrowUnit(unit)}
+                                                className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#EEF2F5] hover:bg-navy hover:text-white text-navy text-[11.5px] font-semibold transition-colors cursor-pointer"
+                                            >
+                                                <Logout2BoldDuotone size={13} />
+                                                <span>Catat Pinjam</span>
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleReturnUnit(unit)}
+                                                className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-olive text-white hover:opacity-90 text-[11.5px] font-semibold transition-opacity cursor-pointer"
+                                            >
+                                                <CheckCircleBoldDuotone size={13} />
+                                                <span>Kembalikan</span>
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
 
@@ -320,6 +392,90 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                             </div>
                         ))}
                     </section>
+
+                    {/* Modal Catat Peminjaman */}
+                    {borrowUnit && (
+                        <div className="fixed inset-0 z-50 bg-navy/50 flex items-center justify-center p-4">
+                            <Card className="w-full max-w-[440px] rounded-[12px] p-5 space-y-4">
+                                <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
+                                    <div>
+                                        <h3 className="text-[16px] font-bold text-navy">
+                                            Catat Peminjaman Unit
+                                        </h3>
+                                        <p className="font-mono text-[12px] font-semibold text-navy-700">
+                                            {weapon.name} — {borrowUnit.code}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setBorrowUnit(null)}
+                                        className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-[#F6F8FA] cursor-pointer"
+                                    >
+                                        <CloseLinear size={16} />
+                                    </button>
+                                </div>
+
+                                <form onSubmit={handleBorrowSubmit} className="space-y-3">
+                                    <div>
+                                        <label className="block text-[12px] font-semibold text-navy mb-1">
+                                            Nama Peminjam *
+                                        </label>
+                                        <input
+                                            type="text"
+                                            required
+                                            value={borrowerName}
+                                            onChange={(e) => setBorrowerName(e.target.value)}
+                                            placeholder="Contoh: Serka Budi Santoso"
+                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[12px] font-semibold text-navy mb-1">
+                                            Satuan / Bagian (opsional)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={borrowerUnit}
+                                            onChange={(e) => setBorrowerUnit(e.target.value)}
+                                            placeholder="Contoh: Ton 1 / Pusdiklatpassus"
+                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[12px] font-semibold text-navy mb-1">
+                                            Keterangan (opsional)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={borrowNotes}
+                                            onChange={(e) => setBorrowNotes(e.target.value)}
+                                            placeholder="Contoh: Latihan menembak"
+                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                                        />
+                                    </div>
+
+                                    <div className="pt-2 flex items-center justify-end gap-2">
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            size="sm"
+                                            onClick={() => setBorrowUnit(null)}
+                                        >
+                                            Batal
+                                        </Button>
+                                        <Button
+                                            type="submit"
+                                            variant="primary"
+                                            size="sm"
+                                            disabled={!borrowerName.trim() || submittingBorrow}
+                                        >
+                                            {submittingBorrow ? 'Menyimpan...' : 'Simpan Peminjaman'}
+                                        </Button>
+                                    </div>
+                                </form>
+                            </Card>
+                        </div>
+                    )}
 
                     {units.last_page > 1 && (
                         <nav

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Weapon;
+use App\Models\WeaponHistory;
 use App\Models\WeaponUnit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -199,17 +200,41 @@ class WeaponController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($weapon, $normalized) {
+        $userId = $request->user()?->id;
+
+        DB::transaction(function () use ($weapon, $normalized, $userId) {
             $now = now();
             $rows = $normalized->map(fn (string $code) => [
                 'weapon_id' => $weapon->id,
                 'code' => $code,
                 'status' => WeaponUnit::STATUS_TERSEDIA,
+                'last_transaction_at' => $now,
                 'created_at' => $now,
                 'updated_at' => $now,
             ])->all();
 
             WeaponUnit::query()->insert($rows);
+
+            $unitIdsByCode = WeaponUnit::query()
+                ->where('weapon_id', $weapon->id)
+                ->whereIn('code', $normalized->all())
+                ->pluck('id', 'code');
+
+            $historyRows = $normalized->map(fn (string $code) => [
+                'weapon_id' => $weapon->id,
+                'weapon_unit_id' => $unitIdsByCode->get($code),
+                'unit_code' => $code,
+                'user_id' => $userId,
+                'type' => WeaponHistory::TYPE_MASUK,
+                'borrower_name' => null,
+                'borrower_unit' => null,
+                'notes' => 'Penambahan stok unit baru',
+                'occurred_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])->all();
+
+            WeaponHistory::query()->insert($historyRows);
         });
 
         return back()->with('success', "{$normalized->count()} unit berhasil ditambahkan.");
@@ -238,7 +263,26 @@ class WeaponController extends Controller
             ]);
         }
 
-        $deletedCount = DB::transaction(function () use ($weapon, $unitsToDelete) {
+        $userId = $request->user()?->id;
+
+        $deletedCount = DB::transaction(function () use ($weapon, $unitsToDelete, $userId) {
+            $now = now();
+            $historyRows = $unitsToDelete->map(fn (WeaponUnit $unit) => [
+                'weapon_id' => $weapon->id,
+                'weapon_unit_id' => null,
+                'unit_code' => $unit->code,
+                'user_id' => $userId,
+                'type' => WeaponHistory::TYPE_KELUAR,
+                'borrower_name' => null,
+                'borrower_unit' => null,
+                'notes' => 'Pengeluaran / penghapusan unit dari stok',
+                'occurred_at' => $now,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ])->all();
+
+            WeaponHistory::query()->insert($historyRows);
+
             return WeaponUnit::query()
                 ->where('weapon_id', $weapon->id)
                 ->whereIn('id', $unitsToDelete->pluck('id'))
@@ -246,5 +290,88 @@ class WeaponController extends Controller
         });
 
         return back()->with('success', "{$deletedCount} unit berhasil dihapus dari stok.");
+    }
+
+    public function borrowUnit(Request $request, Weapon $weapon, WeaponUnit $unit): RedirectResponse
+    {
+        if ($unit->weapon_id !== $weapon->id) {
+            abort(404);
+        }
+
+        if ($unit->status !== WeaponUnit::STATUS_TERSEDIA) {
+            return back()->withErrors(['borrow' => "Unit {$unit->code} sedang dipinjam / keluar."]);
+        }
+
+        $validated = $request->validate([
+            'borrower_name' => ['required', 'string', 'max:120'],
+            'borrower_unit' => ['nullable', 'string', 'max:120'],
+            'notes' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $userId = $request->user()?->id;
+
+        DB::transaction(function () use ($weapon, $unit, $validated, $userId) {
+            $now = now();
+            $unit->update([
+                'status' => WeaponUnit::STATUS_KELUAR,
+                'last_transaction_at' => $now,
+            ]);
+
+            WeaponHistory::query()->create([
+                'weapon_id' => $weapon->id,
+                'weapon_unit_id' => $unit->id,
+                'unit_code' => $unit->code,
+                'user_id' => $userId,
+                'type' => WeaponHistory::TYPE_PINJAM,
+                'borrower_name' => trim($validated['borrower_name']),
+                'borrower_unit' => $validated['borrower_unit'] ? trim($validated['borrower_unit']) : null,
+                'notes' => $validated['notes'] ? trim($validated['notes']) : 'Peminjaman unit',
+                'occurred_at' => $now,
+            ]);
+        });
+
+        return back()->with('success', "Unit {$unit->code} berhasil dicatat dipinjam oleh {$validated['borrower_name']}.");
+    }
+
+    public function returnUnit(Request $request, Weapon $weapon, WeaponUnit $unit): RedirectResponse
+    {
+        if ($unit->weapon_id !== $weapon->id) {
+            abort(404);
+        }
+
+        if ($unit->status !== WeaponUnit::STATUS_KELUAR) {
+            return back()->withErrors(['borrow' => "Unit {$unit->code} sudah berstatus Tersedia."]);
+        }
+
+        $userId = $request->user()?->id;
+        $notes = trim((string) $request->input('notes', ''));
+
+        DB::transaction(function () use ($weapon, $unit, $userId, $notes) {
+            $now = now();
+            $lastBorrow = WeaponHistory::query()
+                ->where('weapon_unit_id', $unit->id)
+                ->where('type', WeaponHistory::TYPE_PINJAM)
+                ->latest('occurred_at')
+                ->first();
+
+            $unit->update([
+                'status' => WeaponUnit::STATUS_TERSEDIA,
+                'last_transaction_at' => $now,
+            ]);
+
+            WeaponHistory::query()->create([
+                'weapon_id' => $weapon->id,
+                'weapon_unit_id' => $unit->id,
+                'unit_code' => $unit->code,
+                'user_id' => $userId,
+                'type' => WeaponHistory::TYPE_KEMBALI,
+                'borrower_name' => $lastBorrow?->borrower_name,
+                'borrower_unit' => $lastBorrow?->borrower_unit,
+                'notes' => $notes !== '' ? $notes : 'Pengembalian unit ke gudang',
+                'occurred_at' => $now,
+            ]);
+        });
+
+        return back()->with('success', "Unit {$unit->code} berhasil dikembalikan ke gudang.");
     }
 }

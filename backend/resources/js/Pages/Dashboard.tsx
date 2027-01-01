@@ -32,9 +32,24 @@ interface DashboardProps {
         slug: string;
         weapons_count: number;
     }>;
+    recentHistories?: Array<{
+        id: number;
+        type: 'masuk' | 'keluar' | 'pinjam' | 'kembali';
+        unit_code: string;
+        weapon_name: string;
+        borrower_name: string | null;
+        occurred_at: string;
+    }>;
 }
 
-export default function Dashboard({ stats, topCategories }: DashboardProps) {
+const HISTORY_BADGE_MAP: Record<string, { label: string; tone: 'olive' | 'navy' | 'steel' | 'neutral' }> = {
+    masuk: { label: 'Masuk', tone: 'olive' },
+    keluar: { label: 'Keluar', tone: 'steel' },
+    pinjam: { label: 'Pinjam', tone: 'navy' },
+    kembali: { label: 'Kembali', tone: 'olive' },
+};
+
+export default function Dashboard({ stats, topCategories, recentHistories = [] }: DashboardProps) {
     const { totalUnit, tersedia, sedangKeluar, transaksiHariIni, jenisCount, kategoriCount, transaksiCount } = stats;
 
     const tersediaPct = totalUnit > 0 ? `${Math.round((tersedia / totalUnit) * 100)}%` : undefined;
@@ -96,7 +111,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                 />
 
                 <StatCard
-                    label="Transaksi Hari Ini"
+                    label="History Hari Ini"
                     value={transaksiHariIni}
                     iconTone="soft"
                     className="animate-fade-up"
@@ -154,29 +169,64 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                     )}
                 </Card>
 
-                {/* Transaksi Terbaru */}
+                {/* History Terbaru */}
                 <Card
+                    href="/history"
                     className="animate-fade-up flex flex-col h-full"
                     style={{ animationDelay: '200ms' }}
                 >
                     <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
                         <h2 className="text-[16px] font-semibold text-navy leading-snug">
-                            Transaksi Terbaru
+                            History Terbaru
                         </h2>
                         {transaksiCount > 0 && (
                             <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
-                                {transaksiCount.toLocaleString('id-ID')} transaksi
+                                {transaksiCount.toLocaleString('id-ID')} catatan
                             </span>
                         )}
                     </div>
 
-                    <div className="mt-4 flex-1 flex">
-                        <EmptyState
-                            title="Belum ada transaksi"
-                            description="Scan keluar dan masuk dari aplikasi petugas akan tampil di sini."
-                            icon={<ClockCircleBoldDuotone size={22} />}
-                        />
-                    </div>
+                    {recentHistories.length > 0 ? (
+                        <ul className="mt-4 flex-1 space-y-2.5">
+                            {recentHistories.map((item) => {
+                                const badge = HISTORY_BADGE_MAP[item.type] ?? {
+                                    label: item.type,
+                                    tone: 'neutral' as const,
+                                };
+                                return (
+                                    <li
+                                        key={item.id}
+                                        className="flex items-center justify-between gap-2.5 rounded-[12px] bg-[#F6F8FA] px-3.5 py-2.5"
+                                    >
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="font-mono text-[12px] font-bold text-navy">
+                                                    {item.unit_code}
+                                                </span>
+                                                <Badge tone={badge.tone}>{badge.label}</Badge>
+                                            </div>
+                                            <div className="text-[11.5px] text-text-secondary truncate">
+                                                {item.borrower_name
+                                                    ? `${item.weapon_name} • ${item.borrower_name}`
+                                                    : item.weapon_name}
+                                            </div>
+                                        </div>
+                                        <span className="text-[11px] font-medium text-text-secondary tabular-nums shrink-0">
+                                            {item.occurred_at}
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    ) : (
+                        <div className="mt-4 flex-1 flex">
+                            <EmptyState
+                                title="Belum ada history"
+                                description="Catatan stok masuk, keluar, dan peminjaman akan tampil di sini."
+                                icon={<ClockCircleBoldDuotone size={22} />}
+                            />
+                        </div>
+                    )}
                 </Card>
 
                 {/* Distribusi per Kategori */}
