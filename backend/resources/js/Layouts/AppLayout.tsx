@@ -1,6 +1,6 @@
-import { Button } from '@/Components/Button';
 import {
     BellBoldDuotone,
+    Logout2BoldDuotone,
     BoxBoldDuotone,
     ClockCircleBoldDuotone,
     CloseLinear,
@@ -11,7 +11,7 @@ import {
     TagBoldDuotone,
 } from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 
 interface AuthUser {
     id: number;
@@ -40,7 +40,7 @@ const NAV_ITEMS = [
     { key: 'categories', label: 'Kategori', href: '/categories', icon: TagBoldDuotone },
     { key: 'stock', label: 'Kelola Stok', href: '/stock', icon: BoxBoldDuotone },
     { key: 'qr', label: 'Cetak QR', href: '/qr-print', icon: QrCodeBoldDuotone },
-    { key: 'history', label: 'History', href: '/history', icon: ClockCircleBoldDuotone },
+    { key: 'history', label: 'Riwayat', href: '/history', icon: ClockCircleBoldDuotone },
 ];
 
 export function AppLayout({ title, heading, actions, children }: AppLayoutProps) {
@@ -75,178 +75,86 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
         return currentUrl === href || currentUrl.startsWith(`${href}/`);
     };
 
+    useEffect(() => {
+        if (!mobileMenuOpen && !notifOpen) return;
+        const dismiss = () => {
+            setNotifOpen(false);
+            setMobileMenuOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss(); };
+        const outside = (e: PointerEvent) => {
+            if (!(e.target as Element).closest('.topbar')) dismiss();
+        };
+        document.addEventListener('keydown', onKey);
+        document.addEventListener('pointerdown', outside);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('pointerdown', outside);
+        };
+    }, [mobileMenuOpen, notifOpen]);
+
+    const nav = NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+        <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined}>
+            <Icon size={16} aria-hidden="true" />{label}
+        </Link>
+    ));
+
     return (
         <>
             <Head title={`${title} — ArmorySync`} />
-
-            <div className="app-print-shell min-h-screen bg-bg text-navy pb-3">
-                <header className="app-print-header bg-navy text-white pb-12">
-                    <div className="w-full px-4 sm:px-6">
-                        {/* Navbar */}
-                        <div className="h-[56px] flex items-center justify-between gap-4">
-                            <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
-                                <div className="w-9 h-9 rounded-[10px] bg-white p-1 flex items-center justify-center shrink-0">
-                                    <img
-                                        src="/images/logo.png"
-                                        alt="ArmorySync"
-                                        className="w-full h-full object-contain"
-                                    />
-                                </div>
-                                <span className="text-[16px] font-bold tracking-[-0.02em] text-white">
-                                    ArmorySync
-                                </span>
-                            </Link>
-
-                            {/* Desktop Pill Nav */}
-                            <nav className="hidden lg:flex items-center gap-1 bg-white/6 p-1 rounded-full border border-white/10">
-                                {NAV_ITEMS.map((item) => {
-                                    const Icon = item.icon;
-                                    return item.href ? (
-                                        <Link
-                                            key={item.key}
-                                            href={item.href}
-                                            className={`nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-                                                isActive(item.href)
-                                                    ? 'bg-navy-700 text-white font-semibold'
-                                                    : 'text-white/75 hover:text-white hover:bg-white/6 font-medium'
-                                            }`}
-                                        >
-                                            <Icon size={16} />
-                                            <span>{item.label}</span>
-                                        </Link>
-                                    ) : (
-                                        <span
-                                            key={item.key}
-                                            title="Segera hadir"
-                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-medium text-white/35 cursor-not-allowed select-none"
-                                        >
-                                            <Icon size={16} />
-                                            <span>{item.label}</span>
-                                        </span>
-                                    );
-                                })}
-                            </nav>
-
-                            {/* Right Actions */}
-                            <div className="flex items-center gap-2.5 shrink-0">
-                                <div className="relative">
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setNotifOpen((prev) => !prev);
-                                            setMobileMenuOpen(false);
-                                        }}
-                                        aria-label="Notifikasi"
-                                        aria-expanded={notifOpen}
-                                        className="btn-press w-9 h-9 rounded-full bg-white/8 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-white/90 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                                    >
-                                        <BellBoldDuotone size={18} className="text-white/90" />
-                                    </button>
-
-                                    {notifOpen && (
-                                        <div className="animate-dropdown-in absolute right-0 mt-2 w-72 rounded-[16px] bg-surface border border-border shadow-[var(--shadow-card-hover)] p-4 z-30 text-navy">
-                                            <p className="text-[14px] font-semibold text-navy">Notifikasi</p>
-                                            <p className="mt-2 text-[13px] text-text-secondary">
-                                                Belum ada notifikasi transaksi.
-                                            </p>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="hidden sm:flex items-center gap-2.5 pl-1">
-                                    <div className="w-9 h-9 rounded-full bg-olive text-white text-[12px] font-bold flex items-center justify-center">
-                                        {initials}
-                                    </div>
-                                    <span className="text-[13px] font-semibold text-white">
-                                        {userName}
-                                    </span>
-                                </div>
-
-                                <Button
-                                    variant="header"
-                                    size="sm"
-                                    onClick={handleLogout}
-                                    className="hidden sm:inline-flex ml-1"
-                                >
-                                    Keluar
-                                </Button>
-
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setMobileMenuOpen((prev) => !prev);
-                                        setNotifOpen(false);
-                                    }}
-                                    aria-label="Menu navigasi"
-                                    aria-expanded={mobileMenuOpen}
-                                    className="btn-press lg:hidden w-9 h-9 rounded-full bg-white/8 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                                >
-                                    {mobileMenuOpen ? (
-                                        <CloseLinear size={18} />
-                                    ) : (
-                                        <HamburgerMenuBoldDuotone size={18} />
-                                    )}
-                                </button>
+            <div className="app-print-shell min-h-screen pb-12">
+                <header className="app-print-header topbar">
+                    <div className="wrap flex items-center justify-between gap-3 h-[72px]">
+                        <Link href="/dashboard" className="brand">
+                            <img src="/images/logo.png" alt="" />
+                            <span>Armory<b>Sync</b></span>
+                        </Link>
+                        <nav className="main-nav hidden xl:flex" aria-label="Menu utama">{nav}</nav>
+                        <div className="flex items-center gap-1">
+                            <button className="tool inline-flex" aria-label="Notifikasi" aria-expanded={notifOpen}
+                                onClick={() => { setNotifOpen(!notifOpen); setMobileMenuOpen(false); }}>
+                                <BellBoldDuotone size={20} aria-hidden="true" />
+                            </button>
+                            <div className="hidden sm:flex items-center gap-2 border-l border-white/20 px-3">
+                                <span className="avatar">{initials}</span>
+                                <span className="max-w-28 truncate font-semibold text-[13px]" title={userName}>{userName}</span>
                             </div>
-                        </div>
-
-                        {/* Mobile Nav */}
-                        {mobileMenuOpen && (
-                            <div className="animate-dropdown-in lg:hidden pb-4 pt-2 border-t border-white/10">
-                                <div className="flex flex-wrap gap-2">
-                                    {NAV_ITEMS.map((item) => {
-                                        const Icon = item.icon;
-                                        return item.href ? (
-                                            <Link
-                                                key={item.key}
-                                                href={item.href}
-                                                className={`nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] ${
-                                                    isActive(item.href)
-                                                        ? 'bg-navy-700 text-white font-semibold'
-                                                        : 'bg-white/6 text-white/75 hover:text-white hover:bg-white/10 font-medium'
-                                                }`}
-                                            >
-                                                <Icon size={15} />
-                                                <span>{item.label}</span>
-                                            </Link>
-                                        ) : (
-                                            <span
-                                                key={item.key}
-                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white/4 text-white/35"
-                                            >
-                                                <Icon size={15} />
-                                                <span>{item.label}</span>
-                                            </span>
-                                        );
-                                    })}
-                                </div>
-                                <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between sm:hidden">
-                                    <div className="flex items-center gap-2.5">
-                                        <div className="w-8 h-8 rounded-full bg-olive text-white text-[11px] font-bold flex items-center justify-center">
-                                            {initials}
-                                        </div>
-                                        <span className="text-[13px] font-semibold text-white">
-                                            {userName}
-                                        </span>
-                                    </div>
-                                    <Button variant="header" size="sm" onClick={handleLogout}>
-                                        Keluar
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Page Title Row */}
-                        <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                            <h1 className="text-[24px] font-bold tracking-[-0.03em] text-white leading-tight">
-                                {heading}
-                            </h1>
-                            {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+                            <button className="tool hidden sm:inline-flex" aria-label="Keluar" title="Keluar" onClick={handleLogout}>
+                                <Logout2BoldDuotone size={20} aria-hidden="true" />
+                            </button>
+                            <button className="tool inline-flex xl:hidden" aria-label="Menu navigasi" aria-expanded={mobileMenuOpen}
+                                onClick={() => { setMobileMenuOpen(!mobileMenuOpen); setNotifOpen(false); }}>
+                                {mobileMenuOpen ? <CloseLinear size={20} /> : <HamburgerMenuBoldDuotone size={20} />}
+                            </button>
                         </div>
                     </div>
+                    {notifOpen && (
+                        <div className="wrap relative">
+                            <aside className="notification animate-dropdown-in">
+                                <strong>Notifikasi</strong>
+                                <p className="mt-2 text-text-secondary">Belum ada notifikasi transaksi.</p>
+                            </aside>
+                        </div>
+                    )}
+                    {mobileMenuOpen && (
+                        <nav className="main-nav mobile-nav wrap grid sm:grid-cols-3 xl:hidden pb-4" aria-label="Menu seluler">
+                            {nav}
+                            <button className="flex items-center gap-2 px-3 min-h-11 sm:hidden" onClick={handleLogout}>
+                                <Logout2BoldDuotone size={16} />Keluar · {userName}
+                            </button>
+                        </nav>
+                    )}
                 </header>
-
-                <main className="app-print-main w-full px-4 sm:px-6 -mt-8">{children}</main>
+                <main className="app-print-main wrap">
+                    <div className="page-title no-print">
+                        <div className="min-w-0">
+                            <div className="eyebrow">Inventaris senjata</div>
+                            <h1>{heading}</h1>
+                        </div>
+                        {actions && <div className="page-actions">{actions}</div>}
+                    </div>
+                    {children}
+                </main>
             </div>
         </>
     );

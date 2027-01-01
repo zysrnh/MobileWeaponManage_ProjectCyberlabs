@@ -1,18 +1,12 @@
 import { Badge } from '@/Components/Badge';
-import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { StatCard } from '@/Components/StatCard';
+import { WeaponImage } from '@/Components/WeaponImage';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
-    BoxBoldDuotone,
-    CheckCircleBoldDuotone,
-    ClockCircleBoldDuotone,
-    FilterBoldDuotone,
-    LayersBoldDuotone,
-    Logout2BoldDuotone,
-    RefreshCircleBoldDuotone,
-    Widget2BoldDuotone,
+    ArrowRightBoldDuotone, BoxBoldDuotone, CalendarBoldDuotone, CheckCircleBoldDuotone,
+    ClockCircleBoldDuotone, LayersBoldDuotone, Logout2BoldDuotone, Widget2BoldDuotone,
 } from '@icons-d2/react';
 import { Link } from '@inertiajs/react';
 
@@ -55,224 +49,84 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
     const tersediaPct = totalUnit > 0 ? `${Math.round((tersedia / totalUnit) * 100)}%` : undefined;
     const keluarPct = totalUnit > 0 ? `${Math.round((sedangKeluar / totalUnit) * 100)}%` : undefined;
 
+    const maxCount = Math.max(1, ...topCategories.map(category => category.weapons_count));
+
     return (
-        <AppLayout
-            title="Dashboard"
-            heading="Dashboard"
-            actions={
-                <>
-                    <Link href="/categories">
-                        <Button variant="header">
-                            <FilterBoldDuotone size={16} className="text-white/85" />
-                            <span>Semua Kategori</span>
-                        </Button>
-                    </Link>
-
-                    <Link href="/weapons">
-                        <Button variant="surface">Lihat Data Senjata</Button>
-                    </Link>
-                </>
-            }
-        >
-            {/* 4-Column Stat Grid */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                <StatCard
-                    label="Total Unit"
-                    value={totalUnit}
-                    unit="Pucuk"
-                    iconTone="navy"
-                    className="animate-fade-up p-4"
-                    style={{ animationDelay: '0ms' }}
-                    icon={<Widget2BoldDuotone size={22} />}
-                />
-
-                <StatCard
-                    label="Tersedia di Gudang"
-                    value={tersedia}
-                    unit="Pucuk"
-                    badge={tersediaPct}
-                    badgeTone="olive"
-                    iconTone="olive"
-                    className="animate-fade-up p-4"
-                    style={{ animationDelay: '40ms' }}
-                    icon={<CheckCircleBoldDuotone size={22} />}
-                />
-
-                <StatCard
-                    label="Sedang Keluar"
-                    value={sedangKeluar}
-                    unit="Pucuk"
-                    badge={keluarPct}
-                    badgeTone="navy"
-                    iconTone="steel"
-                    className="animate-fade-up p-4"
-                    style={{ animationDelay: '80ms' }}
-                    icon={<Logout2BoldDuotone size={22} />}
-                />
-
-                <StatCard
-                    label="History Hari Ini"
-                    value={transaksiHariIni}
-                    iconTone="soft"
-                    className="animate-fade-up p-4"
-                    style={{ animationDelay: '120ms' }}
-                    icon={<RefreshCircleBoldDuotone size={22} />}
-                />
+        <AppLayout title="Dashboard" heading="Dashboard" actions={
+            <span className="date-stamp">
+                <CalendarBoldDuotone size={18} aria-hidden="true" />
+                {new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}
+            </span>
+        }>
+            <section className="overview animate-fade-up">
+                <div className="overview-info">
+                    <div className="eyebrow">Katalog senjata</div>
+                    <h2>{jenisCount.toLocaleString('id-ID')} jenis <span>senjata</span></h2>
+                    <p>{kategoriCount} kategori · {totalUnit.toLocaleString('id-ID')} unit terdaftar</p>
+                    <div className="flex gap-3 flex-wrap mt-6">
+                        <Link className="action primary" href="/weapons">
+                            Data Senjata <ArrowRightBoldDuotone size={18} aria-hidden="true" />
+                        </Link>
+                        <Link className="action secondary" href="/stock">
+                            <BoxBoldDuotone size={18} aria-hidden="true" />Kelola Stok
+                        </Link>
+                    </div>
+                </div>
+                <div className="overview-art">
+                    <WeaponImage src="/images/weapons/AX338.png" variant="putih" alt="AX338" />
+                    <span className="art-caption">AX338</span>
+                </div>
             </section>
-
-            {/* 3-Column Equal Height Cards */}
-            <section className="mt-3.5 grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
-                {/* Ringkasan Jenis Barang */}
-                <Card
-                    href={jenisCount > 0 ? '/weapons' : undefined}
-                    className="animate-fade-up flex flex-col h-full p-4"
-                    style={{ animationDelay: '160ms' }}
-                >
-                    <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
-                        <h2 className="text-[16px] font-semibold text-navy leading-snug">
-                            Ringkasan Jenis Barang
-                        </h2>
-                        {jenisCount > 0 && (
-                            <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
-                                {jenisCount.toLocaleString('id-ID')} jenis
-                            </span>
-                        )}
-                    </div>
-
-                    {jenisCount > 0 ? (
-                        <div className="mt-4 flex-1 flex flex-col justify-between rounded-[12px] bg-[#F6F8FA] p-5">
-                            <div>
-                                <div className="flex items-baseline gap-2">
-                                    <span className="text-[32px] font-bold tracking-[-0.03em] text-navy tabular-nums">
-                                        {jenisCount.toLocaleString('id-ID')}
-                                    </span>
-                                    <span className="text-[13px] font-medium text-text-secondary">
-                                        model terdaftar
-                                    </span>
-                                </div>
-                                <p className="mt-2 text-[13px] text-text-secondary">
-                                    Katalog jenis senjata terdaftar. Kode QR akan dibuat per unit saat pendataan stok.
-                                </p>
-                            </div>
-                            <div className="mt-4">
-                                <Badge tone="neutral">Katalog</Badge>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="mt-4 flex-1 flex">
-                            <EmptyState
-                                title="Belum ada data senjata"
-                                description="Mulai pendataan untuk melihat ringkasan stok per jenis."
-                                icon={<BoxBoldDuotone size={22} />}
-                            />
-                        </div>
-                    )}
-                </Card>
-
-                {/* History Terbaru */}
-                <Card
-                    href="/history"
-                    className="animate-fade-up flex flex-col h-full p-4"
-                    style={{ animationDelay: '200ms' }}
-                >
-                    <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
-                        <h2 className="text-[16px] font-semibold text-navy leading-snug">
-                            History Terbaru
-                        </h2>
-                        {transaksiCount > 0 && (
-                            <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
-                                {transaksiCount.toLocaleString('id-ID')} catatan
-                            </span>
-                        )}
-                    </div>
-
-                    {recentHistories.length > 0 ? (
-                        <ul className="mt-4 flex-1 space-y-2.5">
-                            {recentHistories.map((item) => {
-                                const badge = HISTORY_BADGE_MAP[item.type] ?? {
-                                    label: item.type,
-                                    tone: 'neutral' as const,
-                                };
+            <section className="metrics" aria-label="Ringkasan stok">
+                <StatCard label="Total unit" value={totalUnit} icon={<Widget2BoldDuotone size={24} />} />
+                <StatCard label="Tersedia" value={tersedia} badge={tersediaPct} tone="olive" icon={<CheckCircleBoldDuotone size={24} />} />
+                <StatCard label="Sedang keluar" value={sedangKeluar} badge={keluarPct} tone="steel" icon={<Logout2BoldDuotone size={24} />} />
+                <StatCard label="Transaksi hari ini" value={transaksiHariIni} icon={<ClockCircleBoldDuotone size={24} />} />
+            </section>
+            <div className="dashboard-lists grid lg:grid-cols-[1.3fr_1fr] gap-5">
+                <Card className="dashboard-panel">
+                    <Link className="panel-link" href="/history">
+                        <h2>Riwayat terbaru</h2>
+                        <span>{transaksiCount.toLocaleString('id-ID')} catatan <ArrowRightBoldDuotone size={16} /></span>
+                    </Link>
+                    {recentHistories.length ? (
+                        <ul className="divide-y divide-border">
+                            {recentHistories.map(item => {
+                                const badge = HISTORY_BADGE_MAP[item.type];
                                 return (
-                                    <li
-                                        key={item.id}
-                                        className="flex items-center justify-between gap-2.5 rounded-[12px] bg-[#F6F8FA] px-3.5 py-2.5"
-                                    >
+                                    <li key={item.id} className="flex items-center justify-between gap-3 py-3">
                                         <div className="min-w-0">
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="font-mono text-[12px] font-bold text-navy">
-                                                    {item.unit_code}
-                                                </span>
-                                                <Badge tone={badge.tone}>{badge.label}</Badge>
-                                            </div>
-                                            <div className="text-[11.5px] text-text-secondary truncate">
-                                                {item.borrower_name
-                                                    ? `${item.weapon_name} • ${item.borrower_name}`
-                                                    : item.weapon_name}
+                                            <strong className="block truncate">{item.weapon_name}</strong>
+                                            <div className="truncate text-xs text-text-secondary mt-1">
+                                                <span className="font-mono">{item.unit_code}</span>
+                                                {item.borrower_name && ' · ' + item.borrower_name}
                                             </div>
                                         </div>
-                                        <span className="text-[11px] font-medium text-text-secondary tabular-nums shrink-0">
-                                            {item.occurred_at}
-                                        </span>
+                                        <div className="text-right shrink-0">
+                                            <Badge tone={badge?.tone}>{badge?.label ?? item.type}</Badge>
+                                            <div className="mt-1 text-xs tabular-nums text-text-secondary">{item.occurred_at}</div>
+                                        </div>
                                     </li>
                                 );
                             })}
                         </ul>
-                    ) : (
-                        <div className="mt-4 flex-1 flex">
-                            <EmptyState
-                                title="Belum ada history"
-                                description="Catatan stok masuk, keluar, dan peminjaman akan tampil di sini."
-                                icon={<ClockCircleBoldDuotone size={22} />}
-                            />
-                        </div>
-                    )}
+                    ) : <EmptyState icon={<ClockCircleBoldDuotone size={24} />} title="Belum ada transaksi"
+                            description="Riwayat stok dan peminjaman akan muncul di sini." />}
                 </Card>
-
-                {/* Distribusi per Kategori */}
-                <Card
-                    href={kategoriCount > 0 ? '/categories' : undefined}
-                    className="animate-fade-up flex flex-col h-full p-4"
-                    style={{ animationDelay: '240ms' }}
-                >
-                    <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
-                        <h2 className="text-[16px] font-semibold text-navy leading-snug">
-                            Distribusi per Kategori
-                        </h2>
-                        {kategoriCount > 0 && (
-                            <span className="text-[13px] font-semibold text-text-secondary tabular-nums">
-                                {kategoriCount.toLocaleString('id-ID')} kategori
-                            </span>
-                        )}
-                    </div>
-
-                    {topCategories.length > 0 ? (
-                        <ul className="mt-4 flex-1 space-y-2.5">
-                            {topCategories.map((cat) => (
-                                <li
-                                    key={cat.id}
-                                    className="flex items-center justify-between gap-3 rounded-[12px] bg-[#F6F8FA] px-3.5 py-2.5"
-                                >
-                                    <span className="text-[13px] font-medium text-navy truncate">
-                                        {cat.name}
-                                    </span>
-                                    <span className="text-[13px] font-bold text-navy-700 tabular-nums shrink-0">
-                                        {cat.weapons_count}
-                                    </span>
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <div className="mt-4 flex-1 flex">
-                            <EmptyState
-                                title="Belum ada kategori"
-                                description="Tambahkan kategori seperti JAT ORGANIK atau JAT PENDIDIKAN."
-                                icon={<LayersBoldDuotone size={22} />}
-                            />
-                        </div>
-                    )}
+                <Card className="dashboard-panel">
+                    <Link className="panel-link" href="/categories">
+                        <h2>Jenis per kategori</h2>
+                        <span>Semua <ArrowRightBoldDuotone size={16} /></span>
+                    </Link>
+                    {topCategories.length ? topCategories.map(cat => (
+                        <Link key={cat.id} href={'/weapons?category=' + encodeURIComponent(cat.slug)} className="category-bar">
+                            <span>{cat.name}</span><b>{cat.weapons_count}</b>
+                            <i aria-hidden="true"><i style={{ width: (cat.weapons_count / maxCount * 100) + '%' }} /></i>
+                        </Link>
+                    )) : <EmptyState title="Belum ada kategori" description="Distribusi jenis senjata akan muncul di sini."
+                            icon={<LayersBoldDuotone size={24} />} />}
                 </Card>
-            </section>
+            </div>
         </AppLayout>
     );
 }

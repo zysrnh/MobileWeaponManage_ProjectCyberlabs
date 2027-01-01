@@ -1,3 +1,5 @@
+import { Pager } from '@/Components/Pager';
+import { WeaponImage, useWeaponVariant } from '@/Components/WeaponImage';
 import { Badge } from '@/Components/Badge';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
@@ -5,7 +7,6 @@ import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
     AddCircleBoldDuotone,
-    ArrowLeftBoldDuotone,
     ArrowRightBoldDuotone,
     CloseLinear,
     EyeBoldDuotone,
@@ -63,27 +64,8 @@ interface WeaponsIndexProps {
     };
 }
 
-function renderLinkContent(label: string) {
-    if (label.includes('Previous')) {
-        return (
-            <span className="inline-flex items-center gap-1.5">
-                <ArrowLeftBoldDuotone size={15} />
-                <span>Sebelumnya</span>
-            </span>
-        );
-    }
-    if (label.includes('Next')) {
-        return (
-            <span className="inline-flex items-center gap-1.5">
-                <span>Berikutnya</span>
-                <ArrowRightBoldDuotone size={15} />
-            </span>
-        );
-    }
-    return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
-}
-
 export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIndexProps) {
+    const { variant, picker } = useWeaponVariant();
     const [search, setSearch] = useState(filters.search);
     const [category, setCategory] = useState(filters.category);
     const [previewOpen, setPreviewOpen] = useState(false);
@@ -142,29 +124,26 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
         <AppLayout
             title="Data Senjata"
             heading="Data Senjata"
-            actions={
-                <Badge tone="olive" className="px-3.5 py-1.5 text-[12px]">
-                    {weapons.total.toLocaleString('id-ID')} Jenis
-                </Badge>
-            }
+            actions={<><Badge tone="neutral">{weapons.total.toLocaleString('id-ID')} jenis</Badge>{picker}</>}
         >
             {/* Live Search + Preview Dropdown + Custom Category Select */}
-            <Card className="animate-fade-up relative z-30 mb-3.5 p-3 rounded-[10px]">
+            <Card className="animate-fade-up relative z-30 mb-5 p-3 rounded-[10px]">
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                     <div ref={searchBoxRef} className="relative flex-1">
-                        <MagnifierBoldDuotone
+                        <MagnifierBoldDuotone aria-hidden="true"
                             size={18}
                             className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                         />
                         <input
                             type="text"
+                            aria-label="Cari senjata"
                             value={search}
                             onFocus={() => setPreviewOpen(true)}
                             onChange={(e) => {
                                 setSearch(e.target.value);
                                 setPreviewOpen(true);
                             }}
-                            placeholder="Ketik nama senjata atau prefix untuk mencari..."
+                            placeholder="Cari nama atau kode"
                             className="w-full h-10 pl-10 pr-10 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
                         />
                         {search && (
@@ -174,7 +153,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                 aria-label="Hapus pencarian"
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-navy cursor-pointer"
                             >
-                                <CloseLinear size={16} />
+                                <CloseLinear aria-hidden="true" size={16} />
                             </button>
                         )}
 
@@ -207,11 +186,11 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                                                     className="w-full h-full object-contain"
                                                                 />
                                                             ) : (
-                                                                <GalleryBoldDuotone size={16} className="text-text-secondary/50" />
+                                                                <GalleryBoldDuotone aria-hidden="true" size={16} className="text-text-secondary/50" />
                                                             )}
                                                         </div>
                                                         <div className="min-w-0">
-                                                            <div className="text-[13.5px] font-bold text-navy truncate">
+                                                            <div className="text-[14px] font-bold text-navy truncate">
                                                                 {item.name}
                                                             </div>
                                                             <div className="text-[11px] text-text-secondary truncate">
@@ -224,7 +203,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                                         <Badge tone={item.units_count > 0 ? 'olive' : 'neutral'}>
                                                             {item.units_count} unit
                                                         </Badge>
-                                                        <ArrowRightBoldDuotone size={14} className="text-text-secondary" />
+                                                        <ArrowRightBoldDuotone aria-hidden="true" size={16} className="text-text-secondary" />
                                                     </div>
                                                 </Link>
                                             </li>
@@ -253,152 +232,46 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                         description="Coba ubah kata kunci pencarian atau pilih kategori lain."
                         actionLabel="Reset Filter"
                         onAction={handleReset}
-                        icon={<MagnifierBoldDuotone size={22} />}
+                        icon={<MagnifierBoldDuotone aria-hidden="true" size={24} />}
                     />
                 </Card>
             ) : (
                 <>
-                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        {weapons.data.map((weapon, index) => (
-                            <article
-                                key={weapon.id}
-                                className="animate-fade-up card-interactive bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] overflow-hidden flex flex-col"
-                                style={{ animationDelay: `${Math.min(index * 25, 220)}ms` }}
-                            >
-                                {/* Header Strip */}
-                                <div className="bg-navy text-white px-3.5 py-1.5 flex items-center justify-between gap-2">
-                                    <span className="text-[11px] font-medium text-white/85 truncate">
-                                        {weapon.category.name}
-                                    </span>
-                                    <span className="font-mono text-[11px] font-bold text-[#DCE6EC] shrink-0">
-                                        #{String(weapon.id).padStart(3, '0')}
-                                    </span>
-                                </div>
-
-                                {/* Body */}
-                                <div className="p-3 flex-1 grid grid-cols-12 gap-2.5 items-stretch">
-                                    <div className="col-span-7 flex flex-col justify-between space-y-2 min-w-0">
-                                        <div>
-                                            <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-                                                Nama Senjata
-                                            </div>
-                                            <h2 className="mt-0.5 text-[14px] font-bold text-navy leading-snug line-clamp-2">
-                                                {weapon.name}
-                                            </h2>
+                    <section className="model-grid" aria-label="Daftar senjata">
+                        {weapons.data.map(weapon => (
+                            <article key={weapon.id} className="model-card card-interactive">
+                                <Link href={`/weapons/${weapon.id}`} className="model-link" aria-label={`Detail ${weapon.name}`}>
+                                    <WeaponImage src={weapon.image_path} alt={weapon.name}
+                                        variant={variant} lazy className="model-art" />
+                                    <div className="p-4">
+                                        <div className="flex items-center justify-between gap-2 text-xs text-text-secondary">
+                                            <span className="truncate" title={weapon.category.name}>{weapon.category.name}</span>
+                                            <span className="font-mono font-bold">{weapon.code_prefix}</span>
                                         </div>
-
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <div>
-                                                <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-                                                    Satuan
-                                                </div>
-                                                <div className="text-[12.5px] font-semibold text-navy">
-                                                    {weapon.unit}
-                                                </div>
-                                            </div>
-                                            <div>
-                                                <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-                                                    Prefix
-                                                </div>
-                                                <div className="font-mono text-[11.5px] font-bold text-navy-700">
-                                                    {weapon.code_prefix}
-                                                </div>
-                                            </div>
-                                        </div>
+                                        <h2 title={weapon.name}>{weapon.name}</h2>
                                     </div>
-
-                                    <div className="col-span-5 rounded-[6px] bg-[#F6F8FA] border border-border flex items-center justify-center p-1.5 min-h-[72px]">
-                                        {weapon.image_path ? (
-                                            <img
-                                                src={weapon.image_path}
-                                                alt={weapon.name}
-                                                className="w-full h-full object-contain max-h-[64px]"
-                                                loading="lazy"
-                                            />
-                                        ) : (
-                                            <GalleryBoldDuotone size={24} className="text-text-secondary/45" />
-                                        )}
-                                    </div>
+                                </Link>
+                                <div className="model-counts">
+                                    <strong>{weapon.units_count} {weapon.unit}</strong>
+                                    <span>{weapon.available_units_count} tersedia</span>
+                                    <span>{weapon.out_units_count} keluar</span>
                                 </div>
-
-                                {/* Footer Action Bar */}
-                                <div className="px-3.5 py-2 bg-[#F6F8FA] border-t border-border flex items-center justify-between gap-2">
-                                    <span className="text-[12px] font-medium text-text-secondary tabular-nums">
-                                        {weapon.units_count > 0 ? (
-                                            <>
-                                                <strong className="text-navy">{weapon.units_count}</strong> unit terdaftar
-                                            </>
-                                        ) : (
-                                            'Belum ada unit'
-                                        )}
-                                    </span>
-
-                                    <div className="flex items-center gap-1.5 shrink-0">
-                                        <Link
-                                            href={`/weapons/${weapon.id}/stock`}
-                                            className="btn-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[6px] bg-white hover:bg-[#EEF2F5] border border-border text-navy text-[12px] font-semibold"
-                                        >
-                                            <AddCircleBoldDuotone size={14} className="text-olive" />
-                                            <span>Kelola Stok</span>
-                                        </Link>
-                                        <Link
-                                            href={`/weapons/${weapon.id}`}
-                                            className="btn-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] bg-navy hover:bg-navy-700 text-white text-[12px] font-semibold"
-                                        >
-                                            <EyeBoldDuotone size={14} />
-                                            <span>Detail</span>
-                                        </Link>
-                                    </div>
+                                <div className="model-actions">
+                                    <Link href={`/weapons/${weapon.id}/stock`} className="action secondary sm" aria-label={`Kelola stok ${weapon.name}`}>
+                                        <AddCircleBoldDuotone aria-hidden="true" size={18} />Kelola Stok
+                                    </Link>
+                                    <Link href={`/weapons/${weapon.id}`} className="action sm" aria-label={`Lihat detail ${weapon.name}`}>
+                                        <EyeBoldDuotone aria-hidden="true" size={18} />Detail
+                                    </Link>
                                 </div>
                             </article>
                         ))}
                     </section>
 
                     {/* Pagination */}
-                    {weapons.last_page > 1 && (
-                        <nav
-                            aria-label="Pagination"
-                            className="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
-                        >
-                            <p className="text-[13px] text-text-secondary tabular-nums">
-                                Menampilkan <span className="font-semibold text-navy">{weapons.from ?? 0}</span>
-                                {' '}–{' '}
-                                <span className="font-semibold text-navy">{weapons.to ?? 0}</span> dari{' '}
-                                <span className="font-semibold text-navy">{weapons.total}</span> jenis
-                            </p>
-
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                {weapons.links.map((link, idx) => {
-                                    const content = renderLinkContent(link.label);
-                                    if (!link.url) {
-                                        return (
-                                            <span
-                                                key={`${link.label}-${idx}`}
-                                                className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium text-text-secondary/45 border border-border/60 bg-[#F6F8FA] cursor-not-allowed select-none inline-flex items-center"
-                                            >
-                                                {content}
-                                            </span>
-                                        );
-                                    }
-
-                                    return (
-                                        <Link
-                                            key={`${link.label}-${idx}`}
-                                            href={link.url}
-                                            preserveScroll
-                                            className={`btn-press px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums inline-flex items-center ${
-                                                link.active
-                                                    ? 'bg-navy text-white border-navy'
-                                                    : 'bg-surface text-navy border-border hover:bg-bg'
-                                            }`}
-                                        >
-                                            {content}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </nav>
-                    )}
+                    <Pager current={weapons.current_page} pages={weapons.last_page} links={weapons.links} label="Halaman jenis">
+                        {weapons.from}–{weapons.to} dari {weapons.total} jenis
+                    </Pager>
                 </>
             )}
         </AppLayout>

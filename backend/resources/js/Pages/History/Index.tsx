@@ -1,3 +1,4 @@
+import { Pager } from '@/Components/Pager';
 import { Badge } from '@/Components/Badge';
 import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
@@ -5,8 +6,6 @@ import { EmptyState } from '@/Components/EmptyState';
 import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
-    ArrowLeftBoldDuotone,
-    ArrowRightBoldDuotone,
     ClockCircleBoldDuotone,
     CloseLinear,
     MagnifierBoldDuotone,
@@ -95,26 +94,6 @@ function formatMonthLabel(ym: string): string {
     return `${monthNames[idx] ?? month} ${year}`;
 }
 
-function renderLinkContent(label: string) {
-    if (label.includes('Previous')) {
-        return (
-            <span className="inline-flex items-center gap-1.5">
-                <ArrowLeftBoldDuotone size={15} />
-                <span>Sebelumnya</span>
-            </span>
-        );
-    }
-    if (label.includes('Next')) {
-        return (
-            <span className="inline-flex items-center gap-1.5">
-                <span>Berikutnya</span>
-                <ArrowRightBoldDuotone size={15} />
-            </span>
-        );
-    }
-    return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
-}
-
 export default function HistoryIndex({
     histories,
     summary,
@@ -177,45 +156,45 @@ export default function HistoryIndex({
 
     return (
         <AppLayout
-            title="History"
-            heading="History Masuk, Keluar & Peminjaman"
+            title="Riwayat"
+            heading="Riwayat transaksi"
             actions={
-                <Badge tone="olive" className="text-[12.5px] px-3.5 py-1.5">
+                <Badge tone="olive" className="text-[13px] px-3.5 py-1.5">
                     {summary.total.toLocaleString('id-ID')} Total Catatan
                 </Badge>
             }
         >
             {/* Summary Strip */}
-            <section className="animate-fade-up grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+            <section className="animate-fade-up history-metrics grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
                 <Card className="p-2.5 rounded-[10px]">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                         Stok Masuk
                     </div>
-                    <div className="mt-0.5 text-[20px] font-bold text-olive tabular-nums leading-tight">
+                    <div className="mt-1 stock-number text-olive tabular-nums leading-tight">
                         {summary.masuk.toLocaleString('id-ID')}
                     </div>
                 </Card>
                 <Card className="p-2.5 rounded-[10px]">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                         Stok Keluar
                     </div>
-                    <div className="mt-0.5 text-[20px] font-bold text-navy-700 tabular-nums leading-tight">
+                    <div className="mt-1 stock-number text-navy-700 tabular-nums leading-tight">
                         {summary.keluar.toLocaleString('id-ID')}
                     </div>
                 </Card>
                 <Card className="p-2.5 rounded-[10px]">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                         Peminjaman
                     </div>
-                    <div className="mt-0.5 text-[20px] font-bold text-navy tabular-nums leading-tight">
+                    <div className="mt-1 stock-number text-navy tabular-nums leading-tight">
                         {summary.pinjam.toLocaleString('id-ID')}
                     </div>
                 </Card>
                 <Card className="p-2.5 rounded-[10px]">
-                    <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                         Pengembalian
                     </div>
-                    <div className="mt-0.5 text-[20px] font-bold text-olive tabular-nums leading-tight">
+                    <div className="mt-1 stock-number text-olive tabular-nums leading-tight">
                         {summary.kembali.toLocaleString('id-ID')}
                     </div>
                 </Card>
@@ -223,18 +202,19 @@ export default function HistoryIndex({
 
             {/* Filter Bar */}
             <Card className="relative z-30 animate-fade-up mb-3 p-2.5 rounded-[10px]">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                    <div className="md:col-span-5 relative">
-                        <MagnifierBoldDuotone
+                <div className="history-filters">
+                    <div className="min-w-0 relative">
+                        <MagnifierBoldDuotone aria-hidden="true"
                             size={18}
                             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
                         />
                         <input
                             type="text"
+                            aria-label="Cari transaksi"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari kode unit, senjata, peminjam..."
-                            className="w-full h-11 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
+                            placeholder="Cari transaksi"
+                            className="w-full h-11 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
                         />
                         {search && (
                             <button
@@ -243,7 +223,7 @@ export default function HistoryIndex({
                                 className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-border/60 cursor-pointer"
                                 aria-label="Hapus pencarian"
                             >
-                                <CloseLinear size={14} />
+                                <CloseLinear aria-hidden="true" size={16} />
                             </button>
                         )}
                     </div>
@@ -253,7 +233,7 @@ export default function HistoryIndex({
                         onChange={setType}
                         options={typeOptions}
                         ariaLabel="Filter jenis aktivitas"
-                        className="md:col-span-3"
+                        className="min-w-0"
                     />
 
                     <SelectDropdown
@@ -261,10 +241,10 @@ export default function HistoryIndex({
                         onChange={setMonth}
                         options={monthOptions}
                         ariaLabel="Filter bulan dan tahun"
-                        className="md:col-span-2"
+                        className="min-w-0"
                     />
 
-                    <div className="md:col-span-2 flex items-center gap-2">
+                    <div className="min-w-0 flex items-center gap-2">
                         <input
                             type="date"
                             value={date}
@@ -279,9 +259,9 @@ export default function HistoryIndex({
                                 size="sm"
                                 className="h-11 px-3 rounded-[8px] shrink-0"
                                 onClick={handleReset}
-                                title="Reset Filter"
+                                aria-label="Reset filter" title="Reset filter"
                             >
-                                <CloseLinear size={15} />
+                                <CloseLinear aria-hidden="true" size={16} />
                             </Button>
                         )}
                     </div>
@@ -292,11 +272,11 @@ export default function HistoryIndex({
             {histories.data.length === 0 ? (
                 <Card className="animate-fade-up rounded-[10px]">
                     <EmptyState
-                        icon={<ClockCircleBoldDuotone size={24} />}
+                        icon={<ClockCircleBoldDuotone aria-hidden="true" size={24} />}
                         title={
                             summary.total === 0
-                                ? 'Belum ada catatan history'
-                                : 'Catatan history tidak ditemukan'
+                                ? 'Belum ada transaksi'
+                                : 'Transaksi tidak ditemukan'
                         }
                         description={
                             summary.total === 0
@@ -311,10 +291,10 @@ export default function HistoryIndex({
                 <>
                     <Card className="animate-fade-up rounded-[10px] p-0 overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-left border-collapse">
+                            <table className="history-table w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-[#F6F8FA] border-b border-border text-[11px] font-bold uppercase tracking-wider text-text-secondary">
-                                        <th className="py-2 px-4">Waktu (Tgl / Bln / Thn / Jam)</th>
+                                        <th className="py-2 px-4">Waktu</th>
                                         <th className="py-2 px-4">Aktivitas</th>
                                         <th className="py-2 px-4">Kode Unit</th>
                                         <th className="py-2 px-4">Senjata</th>
@@ -322,7 +302,7 @@ export default function HistoryIndex({
                                         <th className="py-2 px-4">Petugas</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-border text-[12.5px]">
+                                <tbody className="divide-y divide-border text-[13px]">
                                     {histories.data.map((item) => {
                                         const meta = TYPE_META[item.type] ?? {
                                             label: item.type,
@@ -333,7 +313,7 @@ export default function HistoryIndex({
                                                 key={item.id}
                                                 className="hover:bg-[#FAFBFD] transition-colors"
                                             >
-                                                <td className="py-1.5 px-4 whitespace-nowrap">
+                                                <td data-label="Waktu" className="py-3 px-4">
                                                     <div className="font-semibold text-navy tabular-nums">
                                                         {item.occurred_date}
                                                     </div>
@@ -341,15 +321,15 @@ export default function HistoryIndex({
                                                         {item.occurred_time} WIB
                                                     </div>
                                                 </td>
-                                                <td className="py-1.5 px-4 whitespace-nowrap">
+                                                <td data-label="Aktivitas" className="py-3 px-4">
                                                     <Badge tone={meta.tone}>{meta.label}</Badge>
                                                 </td>
-                                                <td className="py-1.5 px-4 whitespace-nowrap">
-                                                    <span className="font-mono text-[12.5px] font-bold text-navy">
+                                                <td data-label="Kode unit" className="py-3 px-4">
+                                                    <span className="font-mono text-[13px] font-bold text-navy">
                                                         {item.unit_code}
                                                     </span>
                                                 </td>
-                                                <td className="py-1.5 px-4 min-w-[200px]">
+                                                <td data-label="Senjata" className="py-1.5 px-4 ">
                                                     <Link
                                                         href={`/weapons/${item.weapon_id}`}
                                                         className="font-semibold text-navy hover:text-navy-700 hover:underline"
@@ -360,7 +340,7 @@ export default function HistoryIndex({
                                                         {item.category_name}
                                                     </div>
                                                 </td>
-                                                <td className="py-1.5 px-4 min-w-[210px]">
+                                                <td data-label="Peminjam / catatan" className="py-1.5 px-4 ">
                                                     {item.borrower_name ? (
                                                         <div>
                                                             <div className="font-semibold text-navy">
@@ -370,7 +350,7 @@ export default function HistoryIndex({
                                                                     : ''}
                                                             </div>
                                                             {item.notes && (
-                                                                <div className="text-[11.5px] text-text-secondary">
+                                                                <div className="text-[12px] text-text-secondary">
                                                                     {item.notes}
                                                                 </div>
                                                             )}
@@ -381,7 +361,7 @@ export default function HistoryIndex({
                                                         </span>
                                                     )}
                                                 </td>
-                                                <td className="py-3 px-4 whitespace-nowrap text-text-secondary font-medium">
+                                                <td data-label="Petugas" className="py-3 px-4 text-text-secondary font-medium">
                                                     {item.user_name}
                                                 </td>
                                             </tr>
@@ -392,50 +372,9 @@ export default function HistoryIndex({
                         </div>
                     </Card>
 
-                    {histories.last_page > 1 && (
-                        <nav
-                            aria-label="Pagination"
-                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
-                        >
-                            <p className="text-[13px] text-text-secondary tabular-nums">
-                                Menampilkan <span className="font-semibold text-navy">{histories.from ?? 0}</span>
-                                {' '}–{' '}
-                                <span className="font-semibold text-navy">{histories.to ?? 0}</span> dari{' '}
-                                <span className="font-semibold text-navy">{histories.total}</span> catatan
-                            </p>
-
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                {histories.links.map((link, idx) => {
-                                    const content = renderLinkContent(link.label);
-                                    if (!link.url) {
-                                        return (
-                                            <span
-                                                key={`${link.label}-${idx}`}
-                                                className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium text-text-secondary/45 border border-border/60 bg-[#F6F8FA] cursor-not-allowed select-none inline-flex items-center"
-                                            >
-                                                {content}
-                                            </span>
-                                        );
-                                    }
-
-                                    return (
-                                        <Link
-                                            key={`${link.label}-${idx}`}
-                                            href={link.url}
-                                            preserveScroll
-                                            className={`btn-press px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums inline-flex items-center ${
-                                                link.active
-                                                    ? 'bg-navy text-white border-navy'
-                                                    : 'bg-surface text-navy border-border hover:bg-bg'
-                                            }`}
-                                        >
-                                            {content}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </nav>
-                    )}
+                    <Pager current={histories.current_page} pages={histories.last_page} links={histories.links} label="Halaman catatan">
+                        {histories.from}–{histories.to} dari {histories.total} catatan
+                    </Pager>
                 </>
             )}
         </AppLayout>

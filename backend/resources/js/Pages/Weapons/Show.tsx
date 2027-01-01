@@ -1,3 +1,5 @@
+import { Pager } from '@/Components/Pager';
+import { WeaponImage, useWeaponVariant } from '@/Components/WeaponImage';
 import { Badge } from '@/Components/Badge';
 import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
@@ -8,11 +10,9 @@ import { AppLayout } from '@/Layouts/AppLayout';
 import {
     AddCircleBoldDuotone,
     ArrowLeftBoldDuotone,
-    ArrowRightBoldDuotone,
     BoxBoldDuotone,
     CheckCircleBoldDuotone,
     CloseLinear,
-    GalleryBoldDuotone,
     Logout2BoldDuotone,
     MagnifierBoldDuotone,
     QrCodeBoldDuotone,
@@ -66,31 +66,12 @@ interface WeaponDetailProps {
     };
 }
 
-function renderLinkContent(label: string) {
-    if (label.includes('Previous')) {
-        return (
-            <span className="inline-flex items-center gap-1.5">
-                <ArrowLeftBoldDuotone size={15} />
-                <span>Sebelumnya</span>
-            </span>
-        );
-    }
-    if (label.includes('Next')) {
-        return (
-            <span className="inline-flex items-center gap-1.5">
-                <span>Berikutnya</span>
-                <ArrowRightBoldDuotone size={15} />
-            </span>
-        );
-    }
-    return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
-}
-
 export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps) {
     const page = usePage<{
         flash?: { success?: string | null };
         errors?: Record<string, string>;
     }>();
+    const { variant, picker } = useWeaponVariant();
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
     const [borrowUnit, setBorrowUnit] = useState<UnitItem | null>(null);
@@ -171,94 +152,80 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
             heading={weapon.name}
             actions={
                 <>
-                    <Link href="/weapons">
-                        <Button variant="header" size="sm">
-                            <ArrowLeftBoldDuotone size={16} />
-                            <span>Kembali</span>
-                        </Button>
+                    <Link href="/weapons" className="action sm secondary">
+                        <ArrowLeftBoldDuotone aria-hidden="true" size={18} />
+                        <span>Kembali</span>
                     </Link>
-                    <Link href={`/qr-print?mode=weapon&weapon_id=${weapon.id}`}>
-                        <Button variant="header" size="sm">
-                            <QrCodeBoldDuotone size={16} />
-                            <span>Cetak QR</span>
-                        </Button>
+                    <Link href={`/qr-print?mode=weapon&weapon_id=${weapon.id}`} className="action sm secondary">
+                        <QrCodeBoldDuotone aria-hidden="true" size={18} />
+                        <span>Cetak QR</span>
                     </Link>
-                    <Link href={`/weapons/${weapon.id}/stock`}>
-                        <Button variant="surface" size="sm">
-                            <AddCircleBoldDuotone size={16} />
-                            <span>Kelola Stok</span>
-                        </Button>
+                    <Link href={`/weapons/${weapon.id}/stock`} className="action sm primary">
+                        <AddCircleBoldDuotone aria-hidden="true" size={18} />
+                        <span>Kelola Stok</span>
                     </Link>
                 </>
             }
         >
             {/* Feedback Banner */}
             {page.props.flash?.success && (
-                <div className="animate-fade-up mb-5 rounded-[10px] bg-olive text-white px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-semibold shadow-[var(--shadow-card)]">
-                    <CheckCircleBoldDuotone size={20} className="shrink-0" />
+                <div className="animate-fade-up mb-5 rounded-[10px] bg-olive text-white px-4 py-3 flex items-center gap-2.5 text-[14px] font-semibold shadow-[var(--shadow-card)]">
+                    <CheckCircleBoldDuotone aria-hidden="true" size={20} className="shrink-0" />
                     <span>{page.props.flash.success}</span>
                 </div>
             )}
 
             {/* Weapon Summary + Stock Overview Card */}
-            <Card className="animate-fade-up mb-3.5 p-3.5 rounded-[10px]">
+            <Card className="detail-summary animate-fade-up mb-5 p-3.5 rounded-[10px]">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                    <div className="lg:col-span-3 rounded-[8px] bg-[#F6F8FA] border border-border p-2.5 flex items-center justify-center min-h-[96px]">
-                        {weapon.image_path ? (
-                            <img
-                                src={weapon.image_path}
-                                alt={weapon.name}
-                                className="max-h-[80px] w-full object-contain"
-                            />
-                        ) : (
-                            <GalleryBoldDuotone size={30} className="text-text-secondary/45" />
-                        )}
+                    <div className="lg:col-span-5">
+                        <WeaponImage src={weapon.image_path} alt={weapon.name} variant={variant} className="model-art detail-art" />
                     </div>
-
-                    <div className="lg:col-span-9 flex flex-col justify-between gap-2.5">
+                    <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+                        {picker}
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge tone="navy">{weapon.category.name}</Badge>
                             <Badge tone="neutral">Satuan: {weapon.unit}</Badge>
                             <Badge tone="neutral" className="font-mono">
-                                Prefix: {weapon.code_prefix}
+                                Kode: {weapon.code_prefix}
                             </Badge>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                            <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-3.5 flex items-center justify-between">
+                        <div className="grid grid-cols-3 gap-2 detail-counts">
+                            <div className="bg-bg rounded-lg p-3 flex items-center justify-between">
                                 <div>
                                     <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                                         Total Unit
                                     </div>
-                                    <div className="mt-1 text-[24px] font-bold text-navy tabular-nums leading-none">
+                                    <div className="mt-1 stock-number text-navy tabular-nums leading-none">
                                         {weapon.total_units.toLocaleString('id-ID')}
                                     </div>
                                 </div>
-                                <BoxBoldDuotone size={24} className="text-navy-700" />
+                                <BoxBoldDuotone aria-hidden="true" size={24} className="text-navy-700" />
                             </div>
 
-                            <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-3.5 flex items-center justify-between">
+                            <div className="bg-bg rounded-lg p-3 flex items-center justify-between">
                                 <div>
                                     <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                                         Tersedia
                                     </div>
-                                    <div className="mt-1 text-[24px] font-bold text-olive tabular-nums leading-none">
+                                    <div className="mt-1 stock-number text-olive tabular-nums leading-none">
                                         {weapon.available_units.toLocaleString('id-ID')}
                                     </div>
                                 </div>
-                                <CheckCircleBoldDuotone size={24} className="text-olive" />
+                                <CheckCircleBoldDuotone aria-hidden="true" size={24} className="text-olive" />
                             </div>
 
-                            <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-3.5 flex items-center justify-between">
+                            <div className="bg-bg rounded-lg p-3 flex items-center justify-between">
                                 <div>
                                     <div className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">
                                         Sedang Keluar
                                     </div>
-                                    <div className="mt-1 text-[24px] font-bold text-navy-700 tabular-nums leading-none">
+                                    <div className="mt-1 stock-number text-navy-700 tabular-nums leading-none">
                                         {weapon.out_units.toLocaleString('id-ID')}
                                     </div>
                                 </div>
-                                <Logout2BoldDuotone size={24} className="text-navy-700" />
+                                <Logout2BoldDuotone aria-hidden="true" size={24} className="text-navy-700" />
                             </div>
                         </div>
                     </div>
@@ -269,15 +236,16 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
             <Card className="animate-fade-up relative z-30 mb-5 p-4 rounded-[10px]">
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                     <div className="relative flex-1">
-                        <MagnifierBoldDuotone
+                        <MagnifierBoldDuotone aria-hidden="true"
                             size={18}
                             className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                         />
                         <input
                             type="text"
+                            aria-label="Cari kode unit"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder={`Ketik kode unit untuk mencari (contoh: ${weapon.code_prefix}-0001)...`}
+                            placeholder="Cari kode unit"
                             className="w-full h-10 pl-10 pr-10 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
                         />
                         {search && (
@@ -287,7 +255,7 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                                 aria-label="Hapus pencarian"
                                 className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-navy cursor-pointer"
                             >
-                                <CloseLinear size={16} />
+                                <CloseLinear aria-hidden="true" size={16} />
                             </button>
                         )}
                     </div>
@@ -330,16 +298,16 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                                   ? handleReset
                                   : undefined
                         }
-                        icon={<QrCodeBoldDuotone size={22} />}
+                        icon={<QrCodeBoldDuotone aria-hidden="true" size={24} />}
                     />
                 </Card>
             ) : (
                 <>
-                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <section className="unit-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {units.data.map((unit) => (
                             <div
                                 key={unit.id}
-                                className="bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] p-3 flex items-center justify-between gap-3"
+                                className="bg-surface rounded-2xl border border-border p-4 flex items-center justify-between gap-3"
                             >
                                 <div className="min-w-0 space-y-2">
                                     <div>
@@ -370,18 +338,18 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                                             <button
                                                 type="button"
                                                 onClick={() => setBorrowUnit(unit)}
-                                                className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#EEF2F5] hover:bg-navy hover:text-white text-navy text-[11.5px] font-semibold transition-colors cursor-pointer"
+                                                className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-[#EEF2F5] hover:bg-navy hover:text-white text-navy text-[13px] font-semibold transition-colors cursor-pointer"
                                             >
-                                                <Logout2BoldDuotone size={13} />
+                                                <Logout2BoldDuotone aria-hidden="true" size={16} />
                                                 <span>Catat Pinjam</span>
                                             </button>
                                         ) : (
                                             <button
                                                 type="button"
                                                 onClick={() => handleReturnUnit(unit)}
-                                                className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-olive text-white hover:opacity-90 text-[11.5px] font-semibold transition-opacity cursor-pointer"
+                                                className="btn-press inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] bg-olive text-white hover:opacity-90 text-[13px] font-semibold transition-opacity cursor-pointer"
                                             >
-                                                <CheckCircleBoldDuotone size={13} />
+                                                <CheckCircleBoldDuotone aria-hidden="true" size={16} />
                                                 <span>Kembalikan</span>
                                             </button>
                                         )}
@@ -395,11 +363,16 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
 
                     {/* Modal Catat Peminjaman */}
                     {borrowUnit && (
-                        <div className="fixed inset-0 z-50 bg-navy/50 flex items-center justify-center p-4">
-                            <Card className="w-full max-w-[440px] rounded-[12px] p-5 space-y-4">
+                        <dialog
+                            ref={dialog => { if (dialog && !dialog.open) dialog.showModal(); }}
+                            onCancel={() => setBorrowUnit(null)}
+                            aria-labelledby="borrow-title"
+                            className="m-auto w-[min(440px,92vw)] rounded-xl bg-transparent text-navy backdrop:bg-navy/60"
+                        >
+                            <Card className="w-full max-h-[90dvh] overflow-auto max-w-[440px] rounded-[12px] p-5 space-y-4">
                                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-border">
                                     <div>
-                                        <h3 className="text-[16px] font-bold text-navy">
+                                        <h3 id="borrow-title" className="text-lg font-bold text-navy">
                                             Catat Peminjaman Unit
                                         </h3>
                                         <p className="font-mono text-[12px] font-semibold text-navy-700">
@@ -409,52 +382,52 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                                     <button
                                         type="button"
                                         onClick={() => setBorrowUnit(null)}
-                                        className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-[#F6F8FA] cursor-pointer"
+                                        aria-label="Tutup formulir" className="size-11 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-[#F6F8FA] cursor-pointer"
                                     >
-                                        <CloseLinear size={16} />
+                                        <CloseLinear aria-hidden="true" size={16} />
                                     </button>
                                 </div>
 
                                 <form onSubmit={handleBorrowSubmit} className="space-y-3">
                                     <div>
-                                        <label className="block text-[12px] font-semibold text-navy mb-1">
+                                        <label htmlFor="Nama" className="block text-[13px] font-semibold text-navy mb-1">
                                             Nama Peminjam *
                                         </label>
-                                        <input
+                                        <input id="Nama"
                                             type="text"
                                             required
                                             value={borrowerName}
                                             onChange={(e) => setBorrowerName(e.target.value)}
                                             placeholder="Contoh: Serka Budi Santoso"
-                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy outline-none focus:border-navy-700 focus:bg-white"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[12px] font-semibold text-navy mb-1">
+                                        <label htmlFor="Satuan" className="block text-[13px] font-semibold text-navy mb-1">
                                             Satuan / Bagian (opsional)
                                         </label>
-                                        <input
+                                        <input id="Satuan"
                                             type="text"
                                             value={borrowerUnit}
                                             onChange={(e) => setBorrowerUnit(e.target.value)}
                                             placeholder="Contoh: Ton 1 / Pusdiklatpassus"
-                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy outline-none focus:border-navy-700 focus:bg-white"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-[12px] font-semibold text-navy mb-1">
+                                        <label htmlFor="Keterangan" className="block text-[13px] font-semibold text-navy mb-1">
                                             Keterangan (opsional)
                                         </label>
-                                        <input
+                                        <input id="Keterangan"
                                             type="text"
                                             value={borrowNotes}
                                             onChange={(e) => setBorrowNotes(e.target.value)}
                                             placeholder="Contoh: Latihan menembak"
-                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                                            className="w-full h-10 px-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy outline-none focus:border-navy-700 focus:bg-white"
                                         />
                                     </div>
 
-                                    <div className="pt-2 flex items-center justify-end gap-2">
+                                    <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
                                         <Button
                                             type="button"
                                             variant="secondary"
@@ -474,53 +447,12 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                                     </div>
                                 </form>
                             </Card>
-                        </div>
+                        </dialog>
                     )}
 
-                    {units.last_page > 1 && (
-                        <nav
-                            aria-label="Pagination"
-                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
-                        >
-                            <p className="text-[13px] text-text-secondary tabular-nums">
-                                Menampilkan <span className="font-semibold text-navy">{units.from ?? 0}</span>
-                                {' '}–{' '}
-                                <span className="font-semibold text-navy">{units.to ?? 0}</span> dari{' '}
-                                <span className="font-semibold text-navy">{units.total}</span> unit
-                            </p>
-
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                {units.links.map((link, idx) => {
-                                    const content = renderLinkContent(link.label);
-                                    if (!link.url) {
-                                        return (
-                                            <span
-                                                key={`${link.label}-${idx}`}
-                                                className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium text-text-secondary/45 border border-border/60 bg-[#F6F8FA] cursor-not-allowed select-none inline-flex items-center"
-                                            >
-                                                {content}
-                                            </span>
-                                        );
-                                    }
-
-                                    return (
-                                        <Link
-                                            key={`${link.label}-${idx}`}
-                                            href={link.url}
-                                            preserveScroll
-                                            className={`btn-press px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums inline-flex items-center ${
-                                                link.active
-                                                    ? 'bg-navy text-white border-navy'
-                                                    : 'bg-surface text-navy border-border hover:bg-bg'
-                                            }`}
-                                        >
-                                            {content}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </nav>
-                    )}
+                    <Pager current={units.current_page} pages={units.last_page} links={units.links} label="Halaman unit">
+                        {units.from}–{units.to} dari {units.total} unit
+                    </Pager>
                 </>
             )}
         </AppLayout>

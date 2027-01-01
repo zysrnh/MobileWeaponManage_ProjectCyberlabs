@@ -1,3 +1,5 @@
+import { Pager } from '@/Components/Pager';
+import { WeaponImage } from '@/Components/WeaponImage';
 import { Badge } from '@/Components/Badge';
 import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
@@ -13,7 +15,6 @@ import {
 } from '@/utils/zipBuilder';
 import {
     ArrowLeftBoldDuotone,
-    ArrowRightBoldDuotone,
     CheckCircleBoldDuotone,
     CloseLinear,
     DownloadBoldDuotone,
@@ -96,7 +97,7 @@ const SIZE_CONFIG: Record<
         qrSize: 108,
         boxClass: 'w-[164px] p-3',
         nameClass: 'text-[11px] leading-[1.25] line-clamp-2',
-        codeClass: 'text-[12.5px] font-bold',
+        codeClass: 'text-[13px] font-bold',
     },
     M: {
         label: 'Sedang (M)',
@@ -371,11 +372,38 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
         return Array.from(groups.values());
     }, [activeUnits]);
 
-    const renderSticker = (unit: PrintableUnit, sizeKey: LabelSizeKey) => {
+    // Page only the on-screen labels. Print keeps the complete groups in their original order.
+    const [previewPage, setPreviewPage] = useState(1);
+    const [checkPage, setCheckPage] = useState(1);
+    const checkSize = 12;
+    const labelsPerPage = 5;
+    const groups = useMemo(() => {
+        const all = { title: '', subtitle: '', items: activeUnits };
+        const sources = splitMode === 'by_weapon' ? unitsByWeapon : [all];
+        const sizes = splitMode === 'by_size' ? enabledSizes.map(size => [size]) : [enabledSizes];
+        let offset = 0;
+        return sources.flatMap(group => sizes.map(keys => {
+            const labels = group.items.flatMap(unit => keys.map(size => ({ unit, size })));
+            const first = offset + 1;
+            offset += Math.ceil(labels.length / labelsPerPage);
+            return {
+                title: splitMode === 'by_size' ? 'Ukuran ' + SIZE_CONFIG[keys[0]].label : group.title,
+                subtitle: group.subtitle,
+                labels, first, last: offset,
+            };
+        }));
+    }, [splitMode, activeUnits, enabledSizes, unitsByWeapon]);
+    const previewPages = groups.at(-1)?.last ?? 0;
+    const currentPreview = Math.min(previewPage, previewPages);
+    useEffect(() => setPreviewPage(1), [splitMode, enabledSizes, units]);
+    useEffect(() => setCheckPage(1), [units]);
+
+    const renderSticker = (unit: PrintableUnit, sizeKey: LabelSizeKey, visible: boolean) => {
         const cfg = SIZE_CONFIG[sizeKey];
         return (
             <div
                 key={`${unit.id}-${sizeKey}`}
+                data-preview={visible}
                 className={`qr-cut-card relative bg-white border border-dashed border-[#7D93A3] rounded-[4px] flex flex-col items-center justify-between text-center shrink-0 ${cfg.boxClass}`}
             >
                 <span className="absolute top-1 right-1.5 text-[8.5px] font-bold text-[#557083]">
@@ -403,22 +431,23 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
     return (
         <AppLayout
             title="Cetak QR"
-            heading="Cetak Label QR Stok"
+            heading="Cetak label QR"
             actions={
                 <div className="no-print flex items-center gap-2">
-                    <Badge tone="olive" className="text-[12.5px] px-3.5 py-1.5">
+                    <Badge tone="olive" className="text-[13px] px-3.5 py-1.5">
                         {totalStockAllWeapons.toLocaleString('id-ID')} Total Unit Terdaftar
                     </Badge>
                 </div>
             }
         >
             {/* Top Mode & Action Bar */}
-            <Card className="no-print relative z-30 animate-fade-up mb-4 p-4 rounded-[10px] space-y-3">
-                <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <Card className="no-print qr-toolbar relative z-30 animate-fade-up mb-4 p-4 rounded-[10px] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                     {/* 3 Mode Cetak */}
-                    <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#F6F8FA] p-1 rounded-[10px] border border-border self-start">
+                    <div className="qr-modes">
                         <button
                             type="button"
+                            aria-pressed={selection.mode === 'weapon'}
                             onClick={() => switchMode('weapon')}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer ${
                                 selection.mode === 'weapon'
@@ -426,11 +455,12 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     : 'text-text-secondary hover:text-navy hover:bg-white'
                             }`}
                         >
-                            <ShieldBoldDuotone size={16} />
+                            <ShieldBoldDuotone aria-hidden="true" size={16} />
                             <span>Per Senjata</span>
                         </button>
                         <button
                             type="button"
+                            aria-pressed={selection.mode === 'category'}
                             onClick={() => switchMode('category')}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer ${
                                 selection.mode === 'category'
@@ -438,11 +468,12 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     : 'text-text-secondary hover:text-navy hover:bg-white'
                             }`}
                         >
-                            <TagBoldDuotone size={16} />
+                            <TagBoldDuotone aria-hidden="true" size={16} />
                             <span>Per Kategori</span>
                         </button>
                         <button
                             type="button"
+                            aria-pressed={selection.mode === 'all'}
                             onClick={() => switchMode('all')}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition-colors cursor-pointer ${
                                 selection.mode === 'all'
@@ -450,7 +481,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     : 'text-text-secondary hover:text-navy hover:bg-white'
                             }`}
                         >
-                            <LayersBoldDuotone size={16} />
+                            <LayersBoldDuotone aria-hidden="true" size={16} />
                             <span>Semua Stok</span>
                         </button>
                     </div>
@@ -462,15 +493,15 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                className="h-9 rounded-[8px]"
+                                className="rounded-[8px]"
                                 onClick={() => setViewStep('select')}
                             >
-                                <ArrowLeftBoldDuotone size={15} />
+                                <ArrowLeftBoldDuotone aria-hidden="true" size={16} />
                                 <span>Pilih Senjata Lain</span>
                             </Button>
                         )}
 
-                        <div className="flex items-center gap-1 bg-[#F6F8FA] px-2 py-1 rounded-[8px] border border-border">
+                        <div className="qr-sizes">
                             <span className="text-[11px] font-semibold text-text-secondary mr-1">
                                 Ukuran:
                             </span>
@@ -480,8 +511,9 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     <button
                                         key={sizeKey}
                                         type="button"
+                                        aria-pressed={active}
                                         onClick={() => toggleSize(sizeKey)}
-                                        className={`px-2 py-1 rounded-[6px] text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                                        className={`px-2 py-1 rounded-[6px] text-[12px] font-semibold transition-colors cursor-pointer ${
                                             active
                                                 ? 'bg-navy text-white'
                                                 : 'bg-white text-text-secondary border border-border hover:text-navy'
@@ -507,15 +539,15 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     type="button"
                                     variant="secondary"
                                     size="sm"
-                                    className="h-9 rounded-[8px]"
+                                    className="rounded-[8px]"
                                     disabled={Boolean(zipProgress)}
                                     onClick={handleDownloadZip}
                                 >
-                                    <DownloadBoldDuotone size={16} />
+                                    <DownloadBoldDuotone aria-hidden="true" size={16} />
                                     <span>
                                         {zipProgress
                                             ? `ZIP (${zipProgress.current}/${zipProgress.total})...`
-                                            : 'Download ZIP'}
+                                            : 'Unduh ZIP'}
                                     </span>
                                 </Button>
 
@@ -523,10 +555,10 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     type="button"
                                     variant="primary"
                                     size="sm"
-                                    className="h-9 rounded-[8px]"
+                                    className="rounded-[8px]"
                                     onClick={() => window.print()}
                                 >
-                                    <Printer2BoldDuotone size={16} />
+                                    <Printer2BoldDuotone aria-hidden="true" size={16} />
                                     <span>Cetak ({totalStickers})</span>
                                 </Button>
                             </>
@@ -538,7 +570,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                 {selection.mode === 'category' && (
                     <div className="pt-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                            <span className="text-[12.5px] font-semibold text-navy shrink-0">
+                            <span className="text-[13px] font-semibold text-navy shrink-0">
                                 Kategori:
                             </span>
                             <SelectDropdown
@@ -550,7 +582,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                 className="sm:min-w-[320px]"
                             />
                         </div>
-                        <span className="text-[12.5px] text-text-secondary">
+                        <span className="text-[13px] text-text-secondary">
                             Ditemukan <strong className="text-navy">{units.length}</strong> unit stok pada kategori ini.
                         </span>
                     </div>
@@ -575,6 +607,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
 
                                 <button
                                     type="button"
+                                    aria-expanded={showUnitChecklist}
                                     onClick={() => setShowUnitChecklist((v) => !v)}
                                     className="text-navy-700 font-semibold hover:underline cursor-pointer"
                                 >
@@ -586,7 +619,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     onClick={toggleAllUnits}
                                     className="inline-flex items-center gap-1 font-semibold text-navy-700 hover:text-navy cursor-pointer"
                                 >
-                                    <CheckCircleBoldDuotone size={14} />
+                                    <CheckCircleBoldDuotone aria-hidden="true" size={16} />
                                     <span>
                                         {selectedUnitIds.length === units.length
                                             ? 'Batal Semua'
@@ -609,13 +642,24 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                         </div>
 
                         {showUnitChecklist && (
-                            <div className="flex flex-wrap gap-1.5 max-h-[110px] overflow-y-auto pt-1">
-                                {units.map((u) => {
+                            <dialog
+                                ref={element => { if (element && !element.open) element.showModal(); }}
+                                onCancel={() => setShowUnitChecklist(false)}
+                                aria-label="Pilih kode unit"
+                                className="m-auto w-[min(640px,92vw)] rounded-xl p-4 text-navy backdrop:bg-navy/60"
+                            >
+                                <div className="flex items-center justify-between gap-3 mb-3">
+                                    <strong>{selectedUnitIds.length} dari {units.length} unit dipilih</strong>
+                                    <Button size="sm" onClick={() => setShowUnitChecklist(false)}>Selesai</Button>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                {units.slice((checkPage - 1) * checkSize, checkPage * checkSize).map((u) => {
                                     const checked = selectedUnitIds.includes(u.id);
                                     return (
                                         <button
                                             key={u.id}
                                             type="button"
+                                            aria-pressed={checked}
                                             onClick={() => toggleUnit(u.id)}
                                             className={`px-2.5 py-1 rounded-[6px] border font-mono text-[11px] font-semibold transition-colors cursor-pointer ${
                                                 checked
@@ -627,7 +671,10 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                         </button>
                                     );
                                 })}
-                            </div>
+                                </div>
+                                <Pager current={checkPage} pages={Math.ceil(units.length / checkSize)}
+                                    onChange={setCheckPage} label="Halaman pilihan kode" />
+                            </dialog>
                         )}
                     </div>
                 )}
@@ -635,23 +682,24 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
 
             {/* STEP 1: Weapon Picker (only shown when viewStep === 'select') */}
             {viewStep === 'select' && selection.mode === 'weapon' && (
-                <Card className="no-print relative z-20 animate-fade-up p-4 rounded-[10px] space-y-3.5">
+                <Card className="no-print qr-picker relative z-20 animate-fade-up p-4 rounded-[10px] space-y-3.5">
                     <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
                         <div ref={searchBoxRef} className="relative flex-1">
-                            <MagnifierBoldDuotone
+                            <MagnifierBoldDuotone aria-hidden="true"
                                 size={17}
                                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
                             />
                             <input
                                 type="text"
+                                aria-label="Cari senjata"
                                 value={weaponSearch}
                                 onFocus={() => setPreviewOpen(true)}
                                 onChange={(e) => {
                                     setWeaponSearch(e.target.value);
                                     setPreviewOpen(true);
                                 }}
-                                placeholder="Cari senjata yang mau dicetak QR-nya..."
-                                className="w-full h-10 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
+                                placeholder="Cari nama atau kode"
+                                className="w-full h-10 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
                             />
                             {weaponSearch && (
                                 <button
@@ -663,7 +711,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                     className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-border/60 cursor-pointer"
                                     aria-label="Hapus pencarian"
                                 >
-                                    <CloseLinear size={14} />
+                                    <CloseLinear aria-hidden="true" size={16} />
                                 </button>
                             )}
 
@@ -699,14 +747,14 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                                                         className="w-full h-full object-contain"
                                                                     />
                                                                 ) : (
-                                                                    <GalleryBoldDuotone
+                                                                    <GalleryBoldDuotone aria-hidden="true"
                                                                         size={16}
                                                                         className="text-text-secondary/50"
                                                                     />
                                                                 )}
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <div className="text-[13px] font-bold text-navy truncate">
+                                                                <div className="text-[14px] font-bold text-navy break-words">
                                                                     {item.name}
                                                                 </div>
                                                                 <div className="text-[11px] text-text-secondary truncate">
@@ -719,7 +767,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                                             <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-bg text-navy-700">
                                                                 {item.code_prefix}
                                                             </span>
-                                                            <span className="text-[11.5px] font-semibold text-text-secondary tabular-nums">
+                                                            <span className="text-[12px] font-semibold text-text-secondary tabular-nums">
                                                                 {item.units_count} unit
                                                             </span>
                                                         </div>
@@ -741,13 +789,14 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="qr-choices">
                         {paginatedWeapons.map((w) => {
                             const isSelected = w.id === selection.weapon_id;
                             return (
                                 <button
                                     key={w.id}
                                     type="button"
+                                    aria-pressed={isSelected}
                                     onClick={() => selectWeapon(w.id)}
                                     className={`text-left rounded-[10px] border p-3 transition-all cursor-pointer flex items-center gap-3 ${
                                         isSelected
@@ -755,20 +804,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                             : 'border-border bg-white hover:border-navy-700/60 hover:bg-[#FAFBFD]'
                                     }`}
                                 >
-                                    <div className="w-14 h-11 rounded-[6px] bg-[#F6F8FA] border border-border p-1 flex items-center justify-center shrink-0">
-                                        {w.image_path ? (
-                                            <img
-                                                src={w.image_path}
-                                                alt={w.name}
-                                                className="max-h-9 w-full object-contain"
-                                            />
-                                        ) : (
-                                            <GalleryBoldDuotone
-                                                size={18}
-                                                className="text-text-secondary/45"
-                                            />
-                                        )}
-                                    </div>
+                                    <WeaponImage src={w.image_path} alt={w.name} lazy />
                                     <div className="min-w-0 flex-1">
                                         <div className="text-[13px] font-bold text-navy truncate">
                                             {w.name}
@@ -777,7 +813,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                             {w.category.name}
                                         </div>
                                         <div className="mt-1 flex items-center gap-1.5">
-                                            <span className="font-mono text-[10.5px] font-semibold text-navy bg-[#EEF2F5] px-1.5 py-0.5 rounded-[4px]">
+                                            <span className="font-mono text-[11px] font-semibold text-navy bg-[#EEF2F5] px-1.5 py-0.5 rounded-[4px]">
                                                 {w.code_prefix}
                                             </span>
                                             <span
@@ -796,48 +832,9 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                         })}
                     </div>
 
-                    {totalWeaponPages > 1 && (
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px]">
-                            <span className="text-text-secondary tabular-nums">
-                                Halaman <strong className="text-navy">{safeWeaponPage}</strong> dari{' '}
-                                <strong className="text-navy">{totalWeaponPages}</strong> ({filteredWeapons.length} senjata)
-                            </span>
-                            <div className="flex flex-wrap items-center gap-1">
-                                <button
-                                    type="button"
-                                    disabled={safeWeaponPage <= 1}
-                                    onClick={() => setWeaponPage((p) => Math.max(1, p - 1))}
-                                    className="px-2.5 py-1 rounded-[6px] border border-border bg-white text-navy font-semibold hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
-                                >
-                                    <ArrowLeftBoldDuotone size={13} />
-                                    <span>Prev</span>
-                                </button>
-                                {Array.from({ length: totalWeaponPages }, (_, i) => i + 1).map((p) => (
-                                    <button
-                                        key={p}
-                                        type="button"
-                                        onClick={() => setWeaponPage(p)}
-                                        className={`px-2.5 py-1 rounded-[6px] border font-semibold tabular-nums cursor-pointer ${
-                                            p === safeWeaponPage
-                                                ? 'bg-navy text-white border-navy'
-                                                : 'bg-white text-navy border-border hover:bg-bg'
-                                        }`}
-                                    >
-                                        {p}
-                                    </button>
-                                ))}
-                                <button
-                                    type="button"
-                                    disabled={safeWeaponPage >= totalWeaponPages}
-                                    onClick={() => setWeaponPage((p) => Math.min(totalWeaponPages, p + 1))}
-                                    className="px-2.5 py-1 rounded-[6px] border border-border bg-white text-navy font-semibold hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
-                                >
-                                    <span>Next</span>
-                                    <ArrowRightBoldDuotone size={13} />
-                                </button>
-                            </div>
-                        </div>
-                    )}
+                    <Pager current={safeWeaponPage} pages={totalWeaponPages} onChange={setWeaponPage} label="Halaman senjata QR">
+                        {filteredWeapons.length} senjata
+                    </Pager>
                 </Card>
             )}
 
@@ -846,7 +843,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                 (units.length === 0 ? (
                     <Card className="no-print rounded-[10px]">
                         <EmptyState
-                            icon={<QrCodeBoldDuotone size={26} />}
+                            icon={<QrCodeBoldDuotone aria-hidden="true" size={26} />}
                             title="Belum ada unit stok untuk dicetak"
                             description={
                                 selectedWeapon
@@ -868,86 +865,40 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                 ) : activeUnits.length === 0 ? (
                     <Card className="no-print rounded-[10px]">
                         <EmptyState
-                            icon={<QrCodeBoldDuotone size={26} />}
+                            icon={<QrCodeBoldDuotone aria-hidden="true" size={26} />}
                             title="Belum ada unit yang dicentang"
                             description="Centang minimal satu kode unit di atas untuk menampilkan preview cetak QR."
                         />
                     </Card>
                 ) : (
                     <Card className="qr-print-sheet rounded-[10px] p-5 bg-white">
-                        <div className="no-print flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-border">
-                            <div className="flex items-center gap-2 text-[13.5px] font-bold text-navy">
-                                <ScissorsBoldDuotone size={18} className="text-navy-700" />
-                                <span>
-                                    Preview Lembar Potong A4 ({activeUnits.length} unit × {enabledSizes.length} ukuran ={' '}
-                                    {totalStickers} stiker)
-                                </span>
-                            </div>
-                            <span className="text-[12px] text-text-secondary">
-                                Potong mengikuti garis putus-putus · Download ZIP otomatis pisah folder per kategori/senjata/ukuran
-                            </span>
+                        <div className="no-print qr-caption">
+                            <strong className="flex items-center gap-2">
+                                <ScissorsBoldDuotone size={18} />
+                                Pratinjau A4 · {activeUnits.length} unit · {totalStickers} stiker
+                            </strong>
+                            <Pager current={currentPreview} pages={previewPages}
+                                onChange={setPreviewPage} label="Halaman pratinjau stiker" />
                         </div>
-
-                        {/* Layout 1: Gabung (Alir ke Samping penuh dari kiri ke kanan) */}
-                        {splitMode === 'combined' && (
-                            <div className="flex flex-wrap gap-2.5 items-start">
-                                {activeUnits.flatMap((unit) =>
-                                    enabledSizes.map((sizeKey) => renderSticker(unit, sizeKey)),
+                        {groups.map((group, index) => (
+                            <section
+                                key={index}
+                                data-preview={currentPreview >= group.first && currentPreview <= group.last}
+                                className={index > 0 && splitPageBreak ? 'qr-page-break' : ''}
+                            >
+                                {group.title && (
+                                    <h3 className="text-[13px] font-bold mb-2">
+                                        {group.title} · {group.labels.length} stiker
+                                        {group.subtitle && <span className="font-normal ml-2">{group.subtitle}</span>}
+                                    </h3>
                                 )}
-                            </div>
-                        )}
-
-                        {/* Layout 2: Pisah per Ukuran (Besar L / Sedang M / Kecil S) */}
-                        {splitMode === 'by_size' && (
-                            <div className="space-y-6">
-                                {enabledSizes.map((sizeKey, idx) => (
-                                    <section
-                                        key={sizeKey}
-                                        className={idx > 0 && splitPageBreak ? 'qr-page-break' : ''}
-                                    >
-                                        <div className="mb-2.5 pb-1.5 border-b border-border flex items-center justify-between">
-                                            <h3 className="text-[13px] font-bold text-navy">
-                                                Ukuran {SIZE_CONFIG[sizeKey].label} ({activeUnits.length} stiker)
-                                            </h3>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2.5 items-start">
-                                            {activeUnits.map((unit) => renderSticker(unit, sizeKey))}
-                                        </div>
-                                    </section>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Layout 3: Pisah per Senjata */}
-                        {splitMode === 'by_weapon' && (
-                            <div className="space-y-6">
-                                {unitsByWeapon.map((group, idx) => (
-                                    <section
-                                        key={group.title}
-                                        className={idx > 0 && splitPageBreak ? 'qr-page-break' : ''}
-                                    >
-                                        <div className="mb-2.5 pb-1.5 border-b border-border flex items-center justify-between">
-                                            <div>
-                                                <h3 className="text-[13px] font-bold text-navy">
-                                                    {group.title}
-                                                </h3>
-                                                <p className="text-[11px] text-text-secondary">
-                                                    {group.subtitle}
-                                                </p>
-                                            </div>
-                                            <span className="text-[11.5px] font-semibold text-text-secondary tabular-nums">
-                                                {group.items.length * enabledSizes.length} stiker
-                                            </span>
-                                        </div>
-                                        <div className="flex flex-wrap gap-2.5 items-start">
-                                            {group.items.flatMap((unit) =>
-                                                enabledSizes.map((sizeKey) => renderSticker(unit, sizeKey)),
-                                            )}
-                                        </div>
-                                    </section>
-                                ))}
-                            </div>
-                        )}
+                                <div className="flex flex-wrap gap-2.5 items-start">
+                                    {group.labels.map(({ unit, size }, i) =>
+                                        renderSticker(unit, size, group.first + Math.floor(i / labelsPerPage) === currentPreview),
+                                    )}
+                                </div>
+                            </section>
+                        ))}
                     </Card>
                 ))}
         </AppLayout>

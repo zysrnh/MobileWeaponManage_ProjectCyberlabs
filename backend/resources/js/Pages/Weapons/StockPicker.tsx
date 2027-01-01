@@ -1,3 +1,5 @@
+import { Pager } from '@/Components/Pager';
+import { WeaponImage } from '@/Components/WeaponImage';
 import { Badge } from '@/Components/Badge';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
@@ -5,8 +7,6 @@ import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
     AddCircleBoldDuotone,
-    ArrowLeftBoldDuotone,
-    ArrowRightBoldDuotone,
     BoxBoldDuotone,
     CloseLinear,
     GalleryBoldDuotone,
@@ -105,28 +105,29 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
             title="Kelola Stok"
             heading="Kelola Stok Senjata"
             actions={
-                <Badge tone="olive" className="text-[12.5px] px-3.5 py-1.5">
+                <Badge tone="olive" className="text-[13px] px-3.5 py-1.5">
                     {totalUnits.toLocaleString('id-ID')} Total Unit Terdaftar
                 </Badge>
             }
         >
-            <Card className="relative z-30 animate-fade-up mb-3.5 p-3 rounded-[10px]">
+            <Card className="relative z-30 animate-fade-up mb-5 p-3 rounded-[10px]">
                 <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
                     <div ref={searchBoxRef} className="relative flex-1">
-                        <MagnifierBoldDuotone
+                        <MagnifierBoldDuotone aria-hidden="true"
                             size={18}
                             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
                         />
                         <input
                             type="text"
+                            aria-label="Cari senjata"
                             value={search}
                             onFocus={() => setPreviewOpen(true)}
                             onChange={(e) => {
                                 setSearch(e.target.value);
                                 setPreviewOpen(true);
                             }}
-                            placeholder="Cari senjata atau prefix kode untuk input / hapus stok..."
-                            className="w-full h-11 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
+                            placeholder="Cari nama atau kode"
+                            className="w-full h-11 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
                         />
                         {search && (
                             <button
@@ -138,7 +139,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                                 className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-border/60 cursor-pointer"
                                 aria-label="Hapus pencarian"
                             >
-                                <CloseLinear size={14} />
+                                <CloseLinear aria-hidden="true" size={16} />
                             </button>
                         )}
 
@@ -171,7 +172,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                                                                     className="w-full h-full object-contain"
                                                                 />
                                                             ) : (
-                                                                <GalleryBoldDuotone
+                                                                <GalleryBoldDuotone aria-hidden="true"
                                                                     size={16}
                                                                     className="text-text-secondary/50"
                                                                 />
@@ -191,7 +192,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                                                         <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-bg text-navy-700">
                                                             {item.code_prefix}
                                                         </span>
-                                                        <span className="text-[11.5px] font-semibold text-text-secondary tabular-nums">
+                                                        <span className="text-[12px] font-semibold text-text-secondary tabular-nums">
                                                             {item.units_count} {item.unit}
                                                         </span>
                                                     </div>
@@ -217,7 +218,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
             {filteredWeapons.length === 0 ? (
                 <Card className="animate-fade-up rounded-[10px]">
                     <EmptyState
-                        icon={<BoxBoldDuotone size={24} />}
+                        icon={<BoxBoldDuotone aria-hidden="true" size={24} />}
                         title="Senjata tidak ditemukan"
                         description="Coba ubah kata kunci pencarian atau pilih kategori lain."
                         actionLabel="Reset Filter"
@@ -229,47 +230,32 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                 </Card>
             ) : (
                 <>
-                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                    <section className="grid stock-picker">
                         {paginatedWeapons.map((weapon) => (
                             <Link
                                 key={weapon.id}
                                 href={`/weapons/${weapon.id}/stock`}
-                                className="card-interactive bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] p-3.5 flex items-center gap-3 hover:border-navy-700"
+                                className="card-interactive stock-link"
                             >
-                                <div className="w-16 h-14 rounded-[6px] bg-[#F6F8FA] border border-border p-1.5 flex items-center justify-center shrink-0">
-                                    {weapon.image_path ? (
-                                        <img
-                                            src={weapon.image_path}
-                                            alt={weapon.name}
-                                            className="max-h-11 w-full object-contain"
-                                            loading="lazy"
-                                        />
-                                    ) : (
-                                        <GalleryBoldDuotone
-                                            size={20}
-                                            className="text-text-secondary/45"
-                                        />
-                                    )}
-                                </div>
-
+                                <WeaponImage src={weapon.image_path} alt={weapon.name} variant="hitam" lazy />
                                 <div className="min-w-0 flex-1">
-                                    <div className="text-[10.5px] font-medium text-text-secondary truncate">
+                                    <div className="text-[11px] font-medium text-text-secondary truncate">
                                         {weapon.category.name}
                                     </div>
-                                    <div className="text-[13.5px] font-bold text-navy truncate">
+                                    <div className="text-[15px] font-bold text-navy break-words">
                                         {weapon.name}
                                     </div>
-                                    <div className="mt-1 flex items-center justify-between gap-2">
+                                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-1.5">
-                                            <span className="font-mono text-[10.5px] font-bold text-navy-700 bg-[#EEF2F5] px-1.5 py-0.5 rounded-[4px]">
+                                            <span className="font-mono text-[11px] font-bold text-navy-700 bg-[#EEF2F5] px-1.5 py-0.5 rounded-[4px]">
                                                 {weapon.code_prefix}
                                             </span>
                                             <span className="text-[11px] font-semibold text-text-secondary tabular-nums">
                                                 {weapon.units_count} {weapon.unit}
                                             </span>
                                         </div>
-                                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-olive shrink-0">
-                                            <AddCircleBoldDuotone size={14} />
+                                        <span className="inline-flex items-center gap-1 text-xs font-bold text-navy shrink-0">
+                                            <AddCircleBoldDuotone aria-hidden="true" size={16} />
                                             <span>Kelola</span>
                                         </span>
                                     </div>
@@ -278,61 +264,9 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                         ))}
                     </section>
 
-                    {totalPages > 1 && (
-                        <nav
-                            aria-label="Pagination"
-                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
-                        >
-                            <p className="text-[13px] text-text-secondary tabular-nums">
-                                Menampilkan{' '}
-                                <span className="font-semibold text-navy">
-                                    {(safePage - 1) * perPage + 1}
-                                </span>
-                                {' '}–{' '}
-                                <span className="font-semibold text-navy">
-                                    {Math.min(safePage * perPage, filteredWeapons.length)}
-                                </span>{' '}
-                                dari <span className="font-semibold text-navy">{filteredWeapons.length}</span> senjata
-                            </p>
-
-                            <div className="flex flex-wrap items-center gap-1.5">
-                                <button
-                                    type="button"
-                                    disabled={safePage <= 1}
-                                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                                    className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border border-border bg-surface text-navy hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer"
-                                >
-                                    <ArrowLeftBoldDuotone size={15} />
-                                    <span>Sebelumnya</span>
-                                </button>
-
-                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                                    <button
-                                        key={pageNum}
-                                        type="button"
-                                        onClick={() => setCurrentPage(pageNum)}
-                                        className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums cursor-pointer ${
-                                            pageNum === safePage
-                                                ? 'bg-navy text-white border-navy'
-                                                : 'bg-surface text-navy border-border hover:bg-bg'
-                                        }`}
-                                    >
-                                        {pageNum}
-                                    </button>
-                                ))}
-
-                                <button
-                                    type="button"
-                                    disabled={safePage >= totalPages}
-                                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                                    className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border border-border bg-surface text-navy hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer"
-                                >
-                                    <span>Berikutnya</span>
-                                    <ArrowRightBoldDuotone size={15} />
-                                </button>
-                            </div>
-                        </nav>
-                    )}
+                    <Pager current={safePage} pages={totalPages} onChange={setCurrentPage} label="Halaman senjata">
+                        {(safePage - 1) * perPage + 1}–{Math.min(safePage * perPage, filteredWeapons.length)} dari {filteredWeapons.length} senjata
+                    </Pager>
                 </>
             )}
         </AppLayout>

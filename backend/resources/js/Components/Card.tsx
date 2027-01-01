@@ -12,7 +12,7 @@ interface CardProps {
 export function Card({ children, className = '', href, onClick, style }: CardProps) {
     const isInteractive = Boolean(href || onClick);
     const baseClasses = [
-        'bg-surface rounded-[20px] p-6 border border-border shadow-[var(--shadow-card)]',
+        'panel',
         isInteractive ? 'card-interactive block text-left w-full cursor-pointer' : '',
         className,
     ]

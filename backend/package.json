@@ -17,6 +17,8 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@fontsource-variable/plus-jakarta-sans": "^6.0.2",
+        "@fontsource/barlow-condensed": "^6.0.2",
         "@icons-d2/react": "^0.1.1",
         "@inertiajs/react": "^3.12.0",
         "@types/qrcode": "^1.5.6",

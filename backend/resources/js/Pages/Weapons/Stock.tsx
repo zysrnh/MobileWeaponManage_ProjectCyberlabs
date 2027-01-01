@@ -1,3 +1,5 @@
+import { Pager } from '@/Components/Pager';
+import { WeaponImage } from '@/Components/WeaponImage';
 import { Badge } from '@/Components/Badge';
 import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
@@ -161,10 +163,13 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
         return units.filter((u) => u.code.toLowerCase().includes(q));
     }, [units, filterCode]);
 
-    const availableVisibleIds = useMemo(
-        () => filteredUnits.filter((u) => u.status === 'tersedia').map((u) => u.id),
-        [filteredUnits],
-    );
+    const [unitPage, setUnitPage] = useState(1);
+    const pageSize = 5;
+    const pageCount = Math.max(1, Math.ceil(filteredUnits.length / pageSize));
+    const currentPage = Math.min(unitPage, pageCount);
+    const visibleUnits = filteredUnits.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+    const availableVisibleIds = visibleUnits.filter(u => u.status === 'tersedia').map(u => u.id);
 
     const toggleId = (id: number) => {
         setSelectedIds((prev) =>
@@ -187,6 +192,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
     const handleDeleteSelected = () => {
         if (selectedIds.length === 0 || submittingDelete) return;
 
+        if (!window.confirm(`Hapus ${selectedIds.length} unit terpilih dari seluruh halaman? Tindakan ini tidak bisa dibatalkan.`)) return;
         setSubmittingDelete(true);
         router.delete(`/weapons/${weapon.id}/units`, {
             data: { unit_ids: selectedIds },
@@ -199,44 +205,50 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
     return (
         <AppLayout
             title={`Kelola Stok — ${weapon.name}`}
-            heading={`Kelola Stok: ${weapon.name}`}
+            heading={weapon.name}
             actions={
                 <>
-                    <Link href="/stock">
-                        <Button variant="header" size="sm">
-                            <span>Pilih Senjata Lain</span>
-                        </Button>
+                    <Link href="/stock" className="action sm secondary">
+                        <span>Pilih Senjata Lain</span>
                     </Link>
-                    <Link href={`/weapons/${weapon.id}`}>
-                        <Button variant="header" size="sm">
-                            <ArrowLeftBoldDuotone size={16} />
-                            <span>Kembali ke Detail</span>
-                        </Button>
+                    <Link href={`/weapons/${weapon.id}`} className="action sm secondary">
+                        <ArrowLeftBoldDuotone aria-hidden="true" size={18} />
+                        <span>Kembali ke Detail</span>
                     </Link>
                 </>
             }
         >
+            <section className="stock-summary">
+                <WeaponImage variant="putih" src={weapon.image_path} alt={weapon.name} />
+                <div>
+                    <div className="eyebrow">Kelola stok</div>
+                    <h2>{weapon.category.name}</h2>
+                    <code>{weapon.code_prefix}</code>
+                </div>
+                <div><strong>{units.length.toLocaleString('id-ID')}</strong><span>Total unit</span></div>
+                <div><strong>{units.filter(unit => unit.status === 'tersedia').length.toLocaleString('id-ID')}</strong><span>Tersedia</span></div>
+            </section>
             {/* Feedback Banner */}
             {flash?.success && (
-                <div className="animate-fade-up mb-5 rounded-[10px] bg-olive text-white px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-semibold shadow-[var(--shadow-card)]">
-                    <CheckCircleBoldDuotone size={20} className="shrink-0" />
+                <div className="animate-fade-up mb-5 rounded-[10px] bg-olive text-white px-4 py-3 flex items-center gap-2.5 text-[14px] font-semibold shadow-[var(--shadow-card)]">
+                    <CheckCircleBoldDuotone aria-hidden="true" size={20} className="shrink-0" />
                     <span>{flash.success}</span>
                 </div>
             )}
 
             {(errors?.codes || errors?.unit_ids) && (
-                <div className="animate-fade-up mb-5 rounded-[10px] bg-red-700 text-white px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-semibold shadow-[var(--shadow-card)]">
-                    <DangerTriangleBoldDuotone size={20} className="shrink-0" />
+                <div className="animate-fade-up mb-5 rounded-[10px] bg-red-700 text-white px-4 py-3 flex items-center gap-2.5 text-[14px] font-semibold shadow-[var(--shadow-card)]">
+                    <DangerTriangleBoldDuotone aria-hidden="true" size={20} className="shrink-0" />
                     <span>{errors.codes || errors.unit_ids}</span>
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="stock-forms grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                 {/* Left Column: Tambah Stok (ADM-01 & ADM-02) */}
-                <Card className="lg:col-span-6 rounded-[10px] p-5">
+                <Card className="lg:col-span-6 stock-form">
                     <div className="flex items-center justify-between gap-2 pb-4 border-b border-border">
                         <div className="flex items-center gap-2">
-                            <AddCircleBoldDuotone size={20} className="text-olive" />
+                            <AddCircleBoldDuotone aria-hidden="true" size={20} className="text-olive" />
                             <h2 className="text-[16px] font-bold text-navy">Tambah Unit Stok</h2>
                         </div>
                         <Badge tone="neutral" className="font-mono">
@@ -251,7 +263,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                     htmlFor="targetCount"
                                     className="block text-[12px] font-semibold text-navy mb-1.5"
                                 >
-                                    Jumlah Unit Ditambahkan ({weapon.unit})
+                                    Jumlah unit baru ({weapon.unit})
                                 </label>
                                 <input
                                     id="targetCount"
@@ -281,7 +293,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                     className="h-10 rounded-[8px]"
                                     onClick={handleResetAuto}
                                 >
-                                    <CheckReadBoldDuotone size={16} />
+                                    <CheckReadBoldDuotone aria-hidden="true" size={16} />
                                     <span>Reset Urut Otomatis</span>
                                 </Button>
                             )}
@@ -293,7 +305,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                     htmlFor="rawCodes"
                                     className="block text-[12px] font-semibold text-navy"
                                 >
-                                    Daftar Kode Barang (otomatis terisi, bisa diedit manual)
+                                    Kode unit (bisa diedit)
                                 </label>
                                 <span className="text-[11px] font-medium text-text-secondary">
                                     {isManualEdit ? 'Mode Edit Manual' : 'Otomatis'}
@@ -327,7 +339,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                 </div>
                             </div>
                             <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-2.5">
-                                <div className="text-[11px] font-medium text-text-secondary">Ganda Input</div>
+                                <div className="text-[11px] font-medium text-text-secondary">Duplikat</div>
                                 <div
                                     className={`text-[18px] font-bold tabular-nums ${
                                         validation.dupInInput.length > 0 ? 'text-red-700' : 'text-navy'
@@ -337,7 +349,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                 </div>
                             </div>
                             <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-2.5">
-                                <div className="text-[11px] font-medium text-text-secondary">Sudah di DB</div>
+                                <div className="text-[11px] font-medium text-text-secondary">Terdaftar</div>
                                 <div
                                     className={`text-[18px] font-bold tabular-nums ${
                                         validation.dupInDb.length > 0 ? 'text-red-700' : 'text-navy'
@@ -368,7 +380,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                             disabled={!validation.isMatch || submittingAdd}
                             className="w-full h-11 rounded-[8px]"
                         >
-                            <AddCircleBoldDuotone size={18} />
+                            <AddCircleBoldDuotone aria-hidden="true" size={18} />
                             <span>
                                 {submittingAdd
                                     ? 'Menyimpan...'
@@ -381,10 +393,10 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                 </Card>
 
                 {/* Right Column: Kurangi / Hapus Stok */}
-                <Card className="lg:col-span-6 rounded-[10px] p-5">
+                <Card className="lg:col-span-6 stock-form">
                     <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
                         <div className="flex items-center gap-2">
-                            <TrashBinTrashBoldDuotone size={20} className="text-navy-700" />
+                            <TrashBinTrashBoldDuotone aria-hidden="true" size={20} className="text-red-700" />
                             <h2 className="text-[16px] font-bold text-navy">
                                 Kurangi / Hapus Stok ({units.length})
                             </h2>
@@ -397,7 +409,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                 onClick={handleDeleteSelected}
                                 className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-red-700 hover:bg-red-800 text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50"
                             >
-                                <TrashBinTrashBoldDuotone size={15} />
+                                <TrashBinTrashBoldDuotone aria-hidden="true" size={16} />
                                 <span>
                                     {submittingDelete ? 'Menghapus...' : `Hapus (${selectedIds.length})`}
                                 </span>
@@ -406,15 +418,16 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                     </div>
 
                     <div className="mt-4 flex items-center gap-2.5">
-                        <div className="relative flex-1">
-                            <MagnifierBoldDuotone
+                        <div className="relative flex-1 min-w-0">
+                            <MagnifierBoldDuotone aria-hidden="true"
                                 size={16}
                                 className="text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                             />
                             <input
                                 type="text"
+                                aria-label="Cari kode unit"
                                 value={filterCode}
-                                onChange={(e) => setFilterCode(e.target.value)}
+                                onChange={(e) => { setFilterCode(e.target.value); setUnitPage(1); }}
                                 placeholder="Filter kode unit..."
                                 className="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13px] text-navy outline-none focus:border-navy-700 focus:bg-white"
                             />
@@ -425,12 +438,12 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                className="h-9 rounded-[8px]"
+                                className="rounded-[8px]"
                                 onClick={toggleAllAvailable}
                             >
                                 {availableVisibleIds.every((id) => selectedIds.includes(id))
                                     ? 'Batal Pilih'
-                                    : 'Pilih Tersedia'}
+                                    : 'Pilih di halaman ini'}
                             </Button>
                         )}
                     </div>
@@ -438,14 +451,14 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                     {filteredUnits.length === 0 ? (
                         <div className="mt-4">
                             <EmptyState
-                                title="Belum ada unit terdaftar"
-                                description="Tambahkan unit baru menggunakan form di sebelah kiri."
-                                icon={<TrashBinTrashBoldDuotone size={22} />}
+                                title={filterCode ? "Kode tidak ditemukan" : "Belum ada unit terdaftar"}
+                                description={filterCode ? "Coba kode unit lain." : "Tambahkan unit melalui formulir Tambah Unit Stok."}
+                                icon={<TrashBinTrashBoldDuotone aria-hidden="true" size={24} />}
                             />
                         </div>
                     ) : (
-                        <ul className="mt-4 divide-y divide-border border border-border rounded-[8px] max-h-[420px] overflow-y-auto">
-                            {filteredUnits.map((unit) => {
+                        <ul className="unit-checklist mt-4 divide-y divide-border border border-border rounded-[8px]">
+                            {visibleUnits.map((unit) => {
                                 const isOut = unit.status === 'keluar';
                                 const checked = selectedIds.includes(unit.id);
                                 return (
@@ -484,6 +497,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                             })}
                         </ul>
                     )}
+                    <Pager current={currentPage} pages={pageCount} onChange={setUnitPage} label="Halaman kode unit" />
                 </Card>
             </div>
         </AppLayout>

@@ -52,13 +52,13 @@ export function SelectDropdown({
     }, [open]);
 
     return (
-        <div ref={rootRef} className={`relative ${className}`}>
+        <div ref={rootRef} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }} className={`relative min-w-0 ${className}`}>
             <button
                 type="button"
                 aria-label={ariaLabel}
                 aria-expanded={open}
                 onClick={() => setOpen((prev) => !prev)}
-                className="w-full h-10 px-3.5 rounded-[8px] bg-[#F6F8FA] hover:bg-white border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-[13px] font-medium text-navy flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                className="w-full h-11 px-3.5 rounded-[8px] bg-[#F6F8FA] hover:bg-white border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-700 text-[13px] font-medium text-navy flex items-center justify-between gap-2 transition-colors cursor-pointer"
             >
                 <span className="truncate">{selected ? selected.label : placeholder}</span>
                 <AltArrowDownBoldDuotone
@@ -81,7 +81,7 @@ export function SelectDropdown({
                                     onChange(opt.value);
                                     setOpen(false);
                                 }}
-                                className={`w-full px-3.5 py-2 text-left text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                                className={`w-full min-h-11 px-3.5 py-2 text-left text-[13px] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                                     isSelected
                                         ? 'bg-navy text-white font-semibold'
                                         : 'text-navy hover:bg-[#F6F8FA] font-medium'
@@ -89,7 +89,7 @@ export function SelectDropdown({
                             >
                                 <span className="truncate">{opt.label}</span>
                                 {isSelected && (
-                                    <CheckCircleBoldDuotone size={15} className="text-olive shrink-0" />
+                                    <CheckCircleBoldDuotone size={16} className="text-orange shrink-0" />
                                 )}
                             </button>
                         );
