@@ -60,10 +60,35 @@ class _RootGateState extends State<_RootGate> {
   @override
   Widget build(BuildContext context) {
     if (_checking) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: ArmoryTheme.navy,
         body: Center(
-          child: CircularProgressIndicator(color: ArmoryTheme.orange),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: ArmoryTheme.canvas,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Image.asset('assets/images/logo.png'),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'ARMORYSYNC ${ArmoryTheme.appVersion}',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.1),
+              ),
+              const SizedBox(height: 16),
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: ArmoryTheme.orange),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -76,12 +101,14 @@ class _RootGateState extends State<_RootGate> {
     if (role == 'petugas') {
       return PetugasShell(
         user: _user!,
+        onUserUpdated: (updated) => setState(() => _user = updated),
         onLoggedOut: () => setState(() => _user = null),
       );
     }
 
     return PimpinanShell(
       user: _user!,
+      onUserUpdated: (updated) => setState(() => _user = updated),
       onLoggedOut: () => setState(() => _user = null),
     );
   }

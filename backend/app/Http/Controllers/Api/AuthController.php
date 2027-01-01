@@ -115,6 +115,8 @@ class AuthController extends Controller
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role,
+            'phone' => $user->phone,
+            'avatar_url' => $user->avatar_path ? url($user->avatar_path) : null,
         ];
     }
 }

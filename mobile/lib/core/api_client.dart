@@ -50,6 +50,12 @@ class ApiClient {
     await prefs.setString(_userKey, jsonEncode(user));
   }
 
+  Future<void> _updateCachedUser(Map<String, dynamic> user) async {
+    _user = user;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_userKey, jsonEncode(user));
+  }
+
   Future<void> clearSession() async {
     _token = null;
     _user = null;
@@ -97,10 +103,18 @@ class ApiClient {
         await clearSession();
       }
 
+      String msg = (data['message'] as String?) ?? 'Terjadi kesalahan server (${res.statusCode}).';
+      if (data['errors'] is Map<String, dynamic>) {
+        final errs = (data['errors'] as Map<String, dynamic>).values;
+        if (errs.isNotEmpty && errs.first is List && (errs.first as List).isNotEmpty) {
+          msg = (errs.first as List).first.toString();
+        }
+      }
+
       throw ApiException(
         statusCode: res.statusCode,
         errorCode: data['error_code'] as String?,
-        message: (data['message'] as String?) ?? 'Terjadi kesalahan server (${res.statusCode}).',
+        message: msg,
       );
     } on SocketException {
       throw ApiException(
@@ -121,7 +135,7 @@ class ApiClient {
     final data = await _request('POST', '/auth/login', body: {
       'email': email.trim(),
       'password': password,
-      'device_name': 'flutter-android',
+      'device_name': 'flutter-android-v1.1.0',
       'platform': 'android',
     });
 
@@ -134,17 +148,65 @@ class ApiClient {
   Future<Map<String, dynamic>> me() async {
     final data = await _request('GET', '/me');
     final user = data['user'] as Map<String, dynamic>;
-    _user = user;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_userKey, jsonEncode(user));
+    await _updateCachedUser(user);
     return user;
+  }
+
+  Future<Map<String, dynamic>> updateProfile({
+    required String name,
+    String? phone,
+    File? avatarFile,
+    bool removeAvatar = false,
+  }) async {
+    final uri = Uri.parse('$baseUrl/profile');
+    final req = http.MultipartRequest('POST', uri);
+    req.headers['Accept'] = 'application/json';
+    if (_token != null) {
+      req.headers['Authorization'] = 'Bearer $_token';
+    }
+    req.fields['name'] = name.trim();
+    if (phone != null) req.fields['phone'] = phone.trim();
+    if (removeAvatar) req.fields['remove_avatar'] = '1';
+    if (avatarFile != null) {
+      req.files.add(await http.MultipartFile.fromPath('avatar', avatarFile.path));
+    }
+
+    try {
+      final streamed = await req.send().timeout(const Duration(seconds: 25));
+      final bodyStr = await streamed.stream.bytesToString();
+      final data = bodyStr.isNotEmpty ? jsonDecode(bodyStr) as Map<String, dynamic> : <String, dynamic>{};
+
+      if (streamed.statusCode >= 200 && streamed.statusCode < 300) {
+        final user = data['user'] as Map<String, dynamic>;
+        await _updateCachedUser(user);
+        return user;
+      }
+
+      throw ApiException(
+        statusCode: streamed.statusCode,
+        message: (data['message'] as String?) ?? 'Gagal memperbarui profil.',
+      );
+    } on SocketException {
+      throw ApiException(statusCode: 0, errorCode: 'NETWORK_ERROR', message: 'Koneksi internet terputus.');
+    }
+  }
+
+  Future<void> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    await _request('POST', '/profile/password', body: {
+      'current_password': currentPassword,
+      'password': newPassword,
+      'password_confirmation': confirmPassword,
+    });
   }
 
   Future<void> logout() async {
     try {
       await _request('POST', '/auth/logout');
     } catch (_) {
-      // Ignore network error on logout
     } finally {
       await clearSession();
     }
@@ -212,11 +274,13 @@ class ApiClient {
 
   Future<Map<String, dynamic>> checkin({
     required String unitCode,
+    String? returnerName,
     String? notes,
     required String idempotencyKey,
   }) {
     return _request('POST', '/transactions/checkin', body: {
       'unit_code': unitCode.trim(),
+      'returner_name': returnerName?.trim(),
       'notes': notes?.trim(),
       'idempotency_key': idempotencyKey,
     });

@@ -207,6 +207,7 @@ class TransactionController extends Controller
 
         $validated = $request->validate([
             'unit_code' => ['required', 'string', 'max:100'],
+            'returner_name' => ['nullable', 'string', 'max:120'],
             'notes' => ['nullable', 'string', 'max:255'],
             'idempotency_key' => ['nullable', 'string', 'max:64'],
         ]);
@@ -260,14 +261,20 @@ class TransactionController extends Controller
                 'last_transaction_at' => $now,
             ]);
 
+            $returnerName = isset($validated['returner_name']) && trim($validated['returner_name']) !== ''
+                ? trim($validated['returner_name'])
+                : $lastBorrow?->borrower_name;
+
             $history = WeaponHistory::query()->create([
                 'weapon_id' => $unit->weapon_id,
                 'weapon_unit_id' => $unit->id,
+                'checkout_history_id' => $lastBorrow?->id,
                 'unit_code' => $unit->code,
                 'user_id' => $request->user()->id,
                 'type' => WeaponHistory::TYPE_KEMBALI,
                 'borrower_name' => $lastBorrow?->borrower_name,
                 'borrower_unit' => $lastBorrow?->borrower_unit,
+                'returner_name' => $returnerName,
                 'notes' => isset($validated['notes']) ? trim($validated['notes']) : 'Scan kembali via Mobile App',
                 'idempotency_key' => $validated['idempotency_key'] ?? null,
                 'occurred_at' => $now,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../widgets/armory_ui.dart';
 
 class LoginScreen extends StatefulWidget {
   final void Function(Map<String, dynamic> user) onLoggedIn;
@@ -50,130 +51,167 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ArmoryTheme.navy,
+      backgroundColor: ArmoryTheme.canvas,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              padding: const EdgeInsets.all(24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: ArmoryTheme.navy,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: ArmoryTheme.softShadow,
+                    ),
+                    child: Row(
                       children: [
                         Container(
-                          width: 36,
-                          height: 36,
+                          width: 56,
+                          height: 56,
+                          padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: ArmoryTheme.navy,
-                            borderRadius: BorderRadius.circular(4),
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Icon(Icons.shield_outlined, color: ArmoryTheme.orange, size: 22),
+                          child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
                         ),
-                        const SizedBox(width: 10),
-                        RichText(
-                          text: const TextSpan(
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 1),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TextSpan(text: 'ARMORY', style: TextStyle(color: ArmoryTheme.navy)),
-                              TextSpan(text: 'SYNC', style: TextStyle(color: ArmoryTheme.orange)),
+                              RichText(
+                                text: const TextSpan(
+                                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: 0.5),
+                                  children: [
+                                    TextSpan(text: 'ARMORY', style: TextStyle(color: Colors.white)),
+                                    TextSpan(text: 'SYNC', style: TextStyle(color: ArmoryTheme.orange)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              const Text(
+                                'Petugas Scan & Monitoring Pimpinan',
+                                style: TextStyle(color: Colors.white70, fontSize: 12.5, fontWeight: FontWeight.w500),
+                              ),
                             ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: const BoxDecoration(
-                        color: ArmoryTheme.orangeSoft,
-                        border: Border(left: BorderSide(color: ArmoryTheme.orange, width: 3)),
+                  ),
+                  const SizedBox(height: 18),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: ArmoryTheme.softShadow,
+                    ),
+                    padding: const EdgeInsets.all(24),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Text(
+                            'Masuk ke Akun',
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: ArmoryTheme.navy,
+                              letterSpacing: -0.3,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Gunakan akun resmi Anda untuk mengakses inventaris.',
+                            style: TextStyle(fontSize: 13.5, color: ArmoryTheme.textMuted),
+                          ),
+                          const SizedBox(height: 18),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: _error == null
+                                ? const SizedBox.shrink()
+                                : Container(
+                                    key: ValueKey(_error),
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: ArmoryTheme.redSoft,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.error_outline, color: ArmoryTheme.red, size: 18),
+                                        const SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            _error!,
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: ArmoryTheme.red,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                          ),
+                          const Text('Email', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ArmoryTheme.navy)),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: _emailCtrl,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              hintText: 'petugas@weapon.local',
+                              prefixIcon: Icon(Icons.alternate_email, size: 19),
+                            ),
+                            validator: (v) => (v == null || v.trim().isEmpty) ? 'Email wajib diisi' : null,
+                          ),
+                          const SizedBox(height: 14),
+                          const Text('Kata Sandi', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ArmoryTheme.navy)),
+                          const SizedBox(height: 6),
+                          TextFormField(
+                            controller: _passwordCtrl,
+                            obscureText: _obscure,
+                            decoration: InputDecoration(
+                              hintText: 'Masukkan kata sandi',
+                              prefixIcon: const Icon(Icons.lock_outline_rounded, size: 19),
+                              suffixIcon: IconButton(
+                                icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20),
+                                onPressed: () => setState(() => _obscure = !_obscure),
+                              ),
+                            ),
+                            validator: (v) => (v == null || v.isEmpty) ? 'Kata sandi wajib diisi' : null,
+                          ),
+                          const SizedBox(height: 22),
+                          ArmoryButton(
+                            label: 'Masuk Sekarang',
+                            icon: Icons.login_rounded,
+                            loading: _loading,
+                            onPressed: _submit,
+                          ),
+                        ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Center(
+                    child: TextButton(
+                      onPressed: () => showChangelogSheet(context),
                       child: const Text(
-                        'APLIKASI MOBILE • PETUGAS & PIMPINAN',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: ArmoryTheme.navy,
-                          letterSpacing: 0.7,
-                        ),
+                        'ArmorySync ${ArmoryTheme.appVersion} • Lihat Catatan Rilis',
+                        style: TextStyle(fontSize: 12.5, color: ArmoryTheme.textMuted, fontWeight: FontWeight.w600),
                       ),
                     ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'MASUK',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: ArmoryTheme.navy),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Gunakan akun Petugas Scan atau Pimpinan untuk mengakses sistem.',
-                      style: TextStyle(fontSize: 13, color: ArmoryTheme.textMuted),
-                    ),
-                    const SizedBox(height: 18),
-                    if (_error != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: ArmoryTheme.redSoft,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: ArmoryTheme.red.withValues(alpha: 0.4)),
-                        ),
-                        child: Text(
-                          _error!,
-                          style: const TextStyle(fontSize: 12.5, color: ArmoryTheme.red, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                    ],
-                    const Text('Email', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: _emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(hintText: 'petugas@weapon.local'),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Email wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 14),
-                    const Text('Kata Sandi', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    TextFormField(
-                      controller: _passwordCtrl,
-                      obscureText: _obscure,
-                      decoration: InputDecoration(
-                        hintText: 'Masukkan kata sandi',
-                        suffixIcon: IconButton(
-                          icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 20),
-                          onPressed: () => setState(() => _obscure = !_obscure),
-                        ),
-                      ),
-                      validator: (v) => (v == null || v.isEmpty) ? 'Kata sandi wajib diisi' : null,
-                    ),
-                    const SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: _loading ? null : _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: ArmoryTheme.orange,
-                        foregroundColor: Colors.white,
-                      ),
-                      child: _loading
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Text('Masuk ke Sistem'),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),

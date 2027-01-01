@@ -29,7 +29,12 @@ class InventoryController extends Controller
         $totalRiwayat = WeaponHistory::query()->count();
 
         $recentHistories = WeaponHistory::query()
-            ->with(['weapon:id,name,image_path', 'user:id,name'])
+            ->with([
+                'weapon:id,name,image_path',
+                'user:id,name',
+                'checkoutHistory.user:id,name',
+                'returnHistory.user:id,name',
+            ])
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
             ->limit(6)
@@ -165,7 +170,12 @@ class InventoryController extends Controller
         $perPage = min(max((int) $request->query('per_page', 20), 1), 50);
 
         $paginator = WeaponHistory::query()
-            ->with(['weapon:id,name,image_path', 'user:id,name'])
+            ->with([
+                'weapon:id,name,image_path',
+                'user:id,name',
+                'checkoutHistory.user:id,name',
+                'returnHistory.user:id,name',
+            ])
             ->when(in_array($type, [
                 WeaponHistory::TYPE_MASUK,
                 WeaponHistory::TYPE_KELUAR,
@@ -176,6 +186,7 @@ class InventoryController extends Controller
                 $q->where(function ($sub) use ($search) {
                     $sub->where('unit_code', 'like', "%{$search}%")
                         ->orWhere('borrower_name', 'like', "%{$search}%")
+                        ->orWhere('returner_name', 'like', "%{$search}%")
                         ->orWhereHas('weapon', fn ($wq) => $wq->where('name', 'like', "%{$search}%"));
                 });
             })
@@ -252,6 +263,40 @@ class InventoryController extends Controller
 
     private function serializeHistory(WeaponHistory $h): array
     {
+        $isOut = in_array($h->type, [WeaponHistory::TYPE_KELUAR, WeaponHistory::TYPE_PINJAM], true);
+        $isReturn = $h->type === WeaponHistory::TYPE_KEMBALI;
+
+        $checkedOutBy = null;
+        $checkedOutAt = null;
+        $borrowerName = $h->borrower_name;
+        $borrowerUnit = $h->borrower_unit;
+        $returnedBy = null;
+        $checkedInBy = null;
+        $checkedInAt = null;
+
+        if ($isOut) {
+            $checkedOutBy = $h->user?->name ?? 'Sistem';
+            $checkedOutAt = $h->occurred_at->timezone('Asia/Jakarta')->format('d/m/Y H:i').' WIB';
+            $returnedBy = $h->returnHistory?->returner_name ?? $h->returnHistory?->borrower_name;
+            $checkedInBy = $h->returnHistory?->user?->name;
+            $checkedInAt = $h->returnHistory?->occurred_at
+                ? $h->returnHistory->occurred_at->timezone('Asia/Jakarta')->format('d/m/Y H:i').' WIB'
+                : null;
+        } elseif ($isReturn) {
+            $checkedOutBy = $h->checkoutHistory?->user?->name;
+            $checkedOutAt = $h->checkoutHistory?->occurred_at
+                ? $h->checkoutHistory->occurred_at->timezone('Asia/Jakarta')->format('d/m/Y H:i').' WIB'
+                : null;
+            $borrowerName = $borrowerName ?? $h->checkoutHistory?->borrower_name;
+            $borrowerUnit = $borrowerUnit ?? $h->checkoutHistory?->borrower_unit;
+            $returnedBy = $h->returner_name ?? $borrowerName;
+            $checkedInBy = $h->user?->name ?? 'Sistem';
+            $checkedInAt = $h->occurred_at->timezone('Asia/Jakarta')->format('d/m/Y H:i').' WIB';
+        } else {
+            $checkedInBy = $h->user?->name ?? 'Sistem';
+            $checkedInAt = $h->occurred_at->timezone('Asia/Jakarta')->format('d/m/Y H:i').' WIB';
+        }
+
         return [
             'id' => $h->id,
             'type' => $h->type,
@@ -259,12 +304,22 @@ class InventoryController extends Controller
             'weapon_id' => $h->weapon_id,
             'weapon_name' => $h->weapon?->name ?? '-',
             'weapon_image_url' => $h->weapon?->image_path ? url($h->weapon->image_path) : null,
-            'borrower_name' => $h->borrower_name,
-            'borrower_unit' => $h->borrower_unit,
+            'borrower_name' => $borrowerName,
+            'borrower_unit' => $borrowerUnit,
+            'returner_name' => $returnedBy,
             'notes' => $h->notes,
             'operator_name' => $h->user?->name ?? 'Sistem',
             'occurred_at' => $h->occurred_at->timezone('Asia/Jakarta')->format('d/m/Y H:i'),
             'time_wib' => $h->occurred_at->timezone('Asia/Jakarta')->format('H.i').' WIB',
+            'custody' => [
+                'checked_out_by' => $checkedOutBy,
+                'checked_out_at' => $checkedOutAt,
+                'borrower_name' => $borrowerName,
+                'borrower_unit' => $borrowerUnit,
+                'returned_by' => $returnedBy,
+                'checked_in_by' => $checkedInBy,
+                'checked_in_at' => $checkedInAt,
+            ],
         ];
     }
 }

@@ -81,14 +81,47 @@ class MobileApiTest extends TestCase
                 'borrower_name' => 'Serka Andi',
             ])->assertStatus(422)->assertJsonPath('error_code', 'UNIT_ALREADY_OUT');
 
-        // Checkin restores status
+        // Checkin restores status and records returner + checkout link
         $this->withToken($token)
             ->postJson('/api/transactions/checkin', [
                 'unit_code' => $unit->code,
+                'returner_name' => 'Praka Andi',
                 'idempotency_key' => 'uuid-checkin-001',
             ])->assertCreated();
 
         $this->assertDatabaseHas('weapon_units', ['id' => $unit->id, 'status' => WeaponUnit::STATUS_TERSEDIA]);
+
+        // History contains full custody chain
+        $this->withToken($token)
+            ->getJson('/api/histories')
+            ->assertOk()
+            ->assertJsonPath('data.0.custody.checked_out_by', $petugas->name)
+            ->assertJsonPath('data.0.custody.borrower_name', 'Serka Budi')
+            ->assertJsonPath('data.0.custody.returned_by', 'Praka Andi')
+            ->assertJsonPath('data.0.custody.checked_in_by', $petugas->name);
+
+        // Profile & password update work
+        $this->withToken($token)
+            ->postJson('/api/profile', [
+                'name' => 'Petugas Baru',
+                'phone' => '081234567890',
+            ])->assertOk()
+            ->assertJsonPath('user.name', 'Petugas Baru')
+            ->assertJsonPath('user.phone', '081234567890');
+
+        $this->withToken($token)
+            ->postJson('/api/profile/password', [
+                'current_password' => 'wrongpass',
+                'password' => 'newpass123',
+                'password_confirmation' => 'newpass123',
+            ])->assertStatus(422);
+
+        $this->withToken($token)
+            ->postJson('/api/profile/password', [
+                'current_password' => 'password',
+                'password' => 'newpass123',
+                'password_confirmation' => 'newpass123',
+            ])->assertOk();
 
         // Double checkin rejected
         $this->withToken($token)

@@ -3,14 +3,22 @@ import 'package:flutter/material.dart';
 import '../../core/api_client.dart';
 import '../../core/notification_service.dart';
 import '../../core/theme.dart';
+import '../../widgets/armory_ui.dart';
 import '../shared/history_screen.dart';
+import '../shared/profile_screen.dart';
 import '../shared/stock_browser_screen.dart';
 
 class PimpinanShell extends StatefulWidget {
   final Map<String, dynamic> user;
+  final void Function(Map<String, dynamic> updated) onUserUpdated;
   final VoidCallback onLoggedOut;
 
-  const PimpinanShell({super.key, required this.user, required this.onLoggedOut});
+  const PimpinanShell({
+    super.key,
+    required this.user,
+    required this.onUserUpdated,
+    required this.onLoggedOut,
+  });
 
   @override
   State<PimpinanShell> createState() => _PimpinanShellState();
@@ -20,12 +28,10 @@ class _PimpinanShellState extends State<PimpinanShell> {
   int _tab = 0;
   Map<String, dynamic>? _dashboard;
   bool _loading = true;
-  bool _soundEnabled = true;
 
   @override
   void initState() {
     super.initState();
-    _soundEnabled = NotificationService.instance.soundEnabled;
     _loadDashboard();
     NotificationService.instance.startPolling(onAlerts: (_) {
       if (mounted) _loadDashboard();
@@ -48,50 +54,85 @@ class _PimpinanShellState extends State<PimpinanShell> {
     }
   }
 
-  Future<void> _logout() async {
-    NotificationService.instance.stopPolling();
-    await ApiClient.instance.logout();
-    widget.onLoggedOut();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final titles = ['MONITORING PIMPINAN', 'STOK SENJATA', 'RIWAYAT TRANSAKSI', 'NOTIFIKASI & AKUN'];
+    final subtitles = [
+      'Pemantauan Real-Time',
+      'Katalog & Ketersediaan',
+      'Log Penanggung Jawab',
+      'Profil & Notifikasi',
+    ];
+    final titles = [
+      (widget.user['name'] as String?) ?? 'Pimpinan',
+      'Stok Senjata',
+      'Riwayat Transaksi',
+      'Profil & Pengaturan',
+    ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(titles[_tab]),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.notifications_active_outlined),
-            tooltip: 'Tes Suara Notifikasi',
-            onPressed: () => NotificationService.instance.testAlert(),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Keluar',
-            onPressed: _logout,
-          ),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            ArmoryUserHeader(
+              user: widget.user,
+              subtitle: subtitles[_tab],
+              onAvatarTap: () => setState(() => _tab = 3),
+              trailing: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => NotificationService.instance.testAlert(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: ArmoryTheme.softShadow,
+                      ),
+                      child: const Icon(Icons.notifications_active_outlined, size: 20, color: ArmoryTheme.navy),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_tab != 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    titles[_tab],
+                    style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: ArmoryTheme.navy),
+                  ),
+                ),
+              ),
+            Expanded(
+              child: IndexedStack(
+                index: _tab,
+                children: [
+                  _buildDashboardTab(),
+                  const StockBrowserScreen(),
+                  const HistoryScreen(),
+                  ProfileScreen(
+                    user: widget.user,
+                    onUserUpdated: widget.onUserUpdated,
+                    onLoggedOut: widget.onLoggedOut,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
-      body: IndexedStack(
-        index: _tab,
-        children: [
-          _buildDashboardTab(),
-          const StockBrowserScreen(),
-          const HistoryScreen(),
-          _buildSettingsTab(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        backgroundColor: Colors.white,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Dashboard'),
-          NavigationDestination(icon: Icon(Icons.inventory_2_outlined), label: 'Stok'),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Riwayat'),
-          NavigationDestination(icon: Icon(Icons.tune), label: 'Notifikasi'),
+      bottomNavigationBar: ArmoryFloatingNav(
+        currentIndex: _tab,
+        onChanged: (i) => setState(() => _tab = i),
+        items: const [
+          ArmoryNavItem(icon: Icons.dashboard_outlined, activeIcon: Icons.dashboard, label: 'Beranda'),
+          ArmoryNavItem(icon: Icons.inventory_2_outlined, activeIcon: Icons.inventory_2, label: 'Stok'),
+          ArmoryNavItem(icon: Icons.history_outlined, activeIcon: Icons.history, label: 'Riwayat'),
+          ArmoryNavItem(icon: Icons.person_outline, activeIcon: Icons.person, label: 'Profil'),
         ],
       ),
     );
@@ -109,42 +150,56 @@ class _PimpinanShellState extends State<PimpinanShell> {
     return RefreshIndicator(
       onRefresh: _loadDashboard,
       child: ListView(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
         children: [
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: ArmoryTheme.navy,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: ArmoryTheme.softShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: ArmoryTheme.orange, borderRadius: BorderRadius.circular(20)),
+                      child: const Text(
+                        'LIVE • B-16',
+                        style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    const Spacer(),
+                    const Text(
+                      ArmoryTheme.appVersion,
+                      style: TextStyle(color: Colors.white70, fontSize: 11.5, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
                 Text(
-                  'PEMANTAUAN REAL-TIME • ${(widget.user['name'] as String?) ?? '-'}',
-                  style: const TextStyle(color: ArmoryTheme.orange, fontSize: 11, fontWeight: FontWeight.w800),
+                  '${ArmoryTheme.formatNumber((stats['jenis_count'] as int?) ?? 0)} Jenis Senjata',
+                  style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${ArmoryTheme.formatNumber((stats['jenis_count'] as int?) ?? 0)} JENIS SENJATA',
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${stats['kategori_count'] ?? 0} kategori • ${ArmoryTheme.formatNumber((stats['total_unit'] as int?) ?? 0)} unit terdaftar',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                  '${stats['kategori_count'] ?? 0} kategori • ${ArmoryTheme.formatNumber((stats['total_unit'] as int?) ?? 0)} pucuk terdaftar',
+                  style: const TextStyle(color: Colors.white70, fontSize: 13.5),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 2.1,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.95,
             children: [
               _statCard('Total Unit', (stats['total_unit'] as int?) ?? 0, ArmoryTheme.navy),
               _statCard('Tersedia', (stats['tersedia'] as int?) ?? 0, ArmoryTheme.green),
@@ -152,46 +207,122 @@ class _PimpinanShellState extends State<PimpinanShell> {
               _statCard('Transaksi Hari Ini', (stats['transaksi_hari_ini'] as int?) ?? 0, ArmoryTheme.orange),
             ],
           ),
-          const SizedBox(height: 16),
-          const Text('KATEGORI UTAMA', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: ArmoryTheme.textMuted)),
-          const SizedBox(height: 8),
-          Card(
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Kategori Utama', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: ArmoryTheme.navy)),
+              TextButton(
+                onPressed: () => setState(() => _tab = 1),
+                child: const Text('Buka Stok', style: TextStyle(fontWeight: FontWeight.w700, color: ArmoryTheme.orange)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: ArmoryTheme.softShadow,
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
               children: cats.map((c) {
                 final cat = c as Map<String, dynamic>;
-                return ListTile(
-                  dense: true,
-                  title: Text((cat['name'] as String?) ?? '-', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
-                  trailing: Text('${cat['weapons_count'] ?? 0} jenis', style: const TextStyle(fontWeight: FontWeight.w800, color: ArmoryTheme.navy)),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          (cat['name'] as String?) ?? '-',
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: ArmoryTheme.navy),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: ArmoryTheme.canvas, borderRadius: BorderRadius.circular(20)),
+                        child: Text(
+                          '${cat['weapons_count'] ?? 0} jenis',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11.5, color: ArmoryTheme.navy),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               }).toList(),
             ),
           ),
-          const SizedBox(height: 16),
-          const Text('RIWAYAT TERBARU', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: ArmoryTheme.textMuted)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Riwayat Terbaru', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: ArmoryTheme.navy)),
+              TextButton(
+                onPressed: () => setState(() => _tab = 2),
+                child: const Text('Semua Riwayat', style: TextStyle(fontWeight: FontWeight.w700, color: ArmoryTheme.orange)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           ...recent.map((item) {
             final h = item as Map<String, dynamic>;
             final isOut = h['type'] == 'keluar' || h['type'] == 'pinjam';
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Card(
-                child: ListTile(
-                  dense: true,
-                  title: Text('${h['weapon_name']} (${h['unit_code']})', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: Text('${h['occurred_at']} • ${h['borrower_name'] ?? h['notes'] ?? '-'}'),
-                  trailing: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+            final imgUrl = h['weapon_image_url'] as String?;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: ArmoryTheme.softShadow,
+              ),
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  Container(
+                    width: 58,
+                    height: 44,
+                    decoration: BoxDecoration(color: ArmoryTheme.canvas, borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.all(5),
+                    child: imgUrl != null
+                        ? Image.network(imgUrl, fit: BoxFit.contain)
+                        : const Icon(Icons.gps_fixed, size: 18, color: ArmoryTheme.textMuted),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${h['weapon_name']}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: ArmoryTheme.navy),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${h['unit_code']} • ${h['occurred_at']}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: ArmoryTheme.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
                       color: isOut ? ArmoryTheme.amberSoft : ArmoryTheme.greenSoft,
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       ((h['type'] as String?) ?? '').toUpperCase(),
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: isOut ? ArmoryTheme.amber : ArmoryTheme.green),
+                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: isOut ? ArmoryTheme.amber : ArmoryTheme.green),
                     ),
                   ),
-                ),
+                ],
               ),
             );
           }),
@@ -201,66 +332,22 @@ class _PimpinanShellState extends State<PimpinanShell> {
   }
 
   Widget _statCard(String label, int value, Color color) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(label, style: const TextStyle(fontSize: 11.5, color: ArmoryTheme.textMuted, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 2),
-            Text(ArmoryTheme.formatNumber(value), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color)),
-          ],
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: ArmoryTheme.softShadow,
       ),
-    );
-  }
-
-  Widget _buildSettingsTab() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('AKUN PIMPINAN', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: ArmoryTheme.orange)),
-                const SizedBox(height: 8),
-                Text((widget.user['name'] as String?) ?? '-', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                Text((widget.user['email'] as String?) ?? '-', style: const TextStyle(color: ArmoryTheme.textMuted)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Card(
-          child: SwitchListTile(
-            title: const Text('Suara Notifikasi Transaksi', style: TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: const Text('Bunyikan notifikasi saat ada senjata keluar atau masuk'),
-            value: _soundEnabled,
-            onChanged: (v) async {
-              await NotificationService.instance.setSoundEnabled(v);
-              setState(() => _soundEnabled = v);
-            },
-          ),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: () => NotificationService.instance.testAlert(),
-          icon: const Icon(Icons.volume_up),
-          label: const Text('Tes Bunyi Notifikasi Sekarang'),
-        ),
-        const SizedBox(height: 20),
-        ElevatedButton.icon(
-          onPressed: _logout,
-          style: ElevatedButton.styleFrom(backgroundColor: ArmoryTheme.red, foregroundColor: Colors.white),
-          icon: const Icon(Icons.logout),
-          label: const Text('Keluar dari Aplikasi'),
-        ),
-      ],
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12, color: ArmoryTheme.textMuted, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(ArmoryTheme.formatNumber(value), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color)),
+        ],
+      ),
     );
   }
 }
