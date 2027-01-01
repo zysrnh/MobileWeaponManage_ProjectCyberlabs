@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'borrower_name',
     'borrower_unit',
     'notes',
+    'idempotency_key',
     'occurred_at',
 ])]
 class WeaponHistory extends Model
