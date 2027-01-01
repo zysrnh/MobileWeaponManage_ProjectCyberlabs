@@ -27,24 +27,25 @@ class WeaponController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('code_prefix', 'like', "%{$search}%")
-                    ->orWhere('qr_code', 'like', "%{$search}%");
+                    ->orWhere('code_prefix', 'like', "%{$search}%");
             });
         }
 
-        $weapons = $query->get()->map(fn (Weapon $weapon) => [
-            'id' => $weapon->id,
-            'name' => $weapon->name,
-            'unit' => $weapon->unit,
-            'code_prefix' => $weapon->code_prefix,
-            'qr_code' => $weapon->qr_code,
-            'image_path' => $weapon->image_path,
-            'category' => [
-                'id' => $weapon->category->id,
-                'name' => $weapon->category->name,
-                'slug' => $weapon->category->slug,
-            ],
-        ]);
+        $weapons = $query
+            ->paginate(12)
+            ->withQueryString()
+            ->through(fn (Weapon $weapon) => [
+                'id' => $weapon->id,
+                'name' => $weapon->name,
+                'unit' => $weapon->unit,
+                'code_prefix' => $weapon->code_prefix,
+                'image_path' => $weapon->image_path,
+                'category' => [
+                    'id' => $weapon->category->id,
+                    'name' => $weapon->category->name,
+                    'slug' => $weapon->category->slug,
+                ],
+            ]);
 
         $categories = Category::query()
             ->withCount('weapons')

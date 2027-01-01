@@ -2,9 +2,8 @@ import { Badge } from '@/Components/Badge';
 import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
-import { QrCode } from '@/Components/QrCode';
 import { AppLayout } from '@/Layouts/AppLayout';
-import { router } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 
 interface WeaponItem {
@@ -12,13 +11,28 @@ interface WeaponItem {
     name: string;
     unit: string;
     code_prefix: string;
-    qr_code: string;
     image_path: string | null;
     category: {
         id: number;
         name: string;
         slug: string;
     };
+}
+
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface PaginatedWeapons {
+    data: WeaponItem[];
+    current_page: number;
+    last_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    links: PaginationLink[];
 }
 
 interface CategoryItem {
@@ -29,12 +43,20 @@ interface CategoryItem {
 }
 
 interface WeaponsIndexProps {
-    weapons: WeaponItem[];
+    weapons: PaginatedWeapons;
     categories: CategoryItem[];
     filters: {
         search: string;
         category: string;
     };
+}
+
+function formatLinkLabel(label: string): string {
+    return label
+        .replace('&laquo; Previous', '← Sebelumnya')
+        .replace('Next &raquo;', 'Berikutnya →')
+        .replace(/&laquo;/g, '«')
+        .replace(/&raquo;/g, '»');
 }
 
 export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIndexProps) {
@@ -74,19 +96,19 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
             heading="Data Senjata"
             actions={
                 <Badge tone="olive" className="px-3.5 py-1.5 text-[12px]">
-                    {weapons.length.toLocaleString('id-ID')} ID Card
+                    {weapons.total.toLocaleString('id-ID')} Jenis
                 </Badge>
             }
         >
-            {/* Filter Toolbar Card */}
-            <Card className="animate-fade-up mb-5 p-4 sm:p-5">
+            {/* Filter Toolbar */}
+            <Card className="animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px]">
                 <form
                     onSubmit={handleSearchSubmit}
                     className="flex flex-col md:flex-row md:items-center gap-3"
                 >
                     <div className="relative flex-1">
                         <svg
-                            className="w-4 h-4 text-text-secondary absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+                            className="w-4 h-4 text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                             viewBox="0 0 24 24"
                             fill="none"
                             stroke="currentColor"
@@ -100,8 +122,8 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari nama senjata, prefix, atau kode QR..."
-                            className="w-full h-10 pl-10 pr-4 rounded-full bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
+                            placeholder="Cari nama senjata atau prefix..."
+                            className="w-full h-10 pl-10 pr-4 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
                         />
                     </div>
 
@@ -109,7 +131,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                         value={category}
                         onChange={(e) => handleCategoryChange(e.target.value)}
                         aria-label="Filter kategori"
-                        className="h-10 px-4 rounded-full bg-[#F6F8FA] border border-border text-[13px] font-medium text-navy outline-none focus:border-navy-700 focus:bg-white md:w-72"
+                        className="h-10 px-3.5 rounded-[8px] bg-[#F6F8FA] border border-border text-[13px] font-medium text-navy outline-none focus:border-navy-700 focus:bg-white md:w-72"
                     >
                         <option value="">Semua Kategori ({categories.length})</option>
                         {categories.map((cat) => (
@@ -120,11 +142,17 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                     </select>
 
                     <div className="flex items-center gap-2">
-                        <Button type="submit" size="sm" className="h-10 px-5">
+                        <Button type="submit" size="sm" className="h-10 px-5 rounded-[8px]">
                             Cari
                         </Button>
                         {(filters.search || filters.category) && (
-                            <Button type="button" variant="secondary" size="sm" className="h-10" onClick={handleReset}>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className="h-10 rounded-[8px]"
+                                onClick={handleReset}
+                            >
                                 Reset
                             </Button>
                         )}
@@ -132,9 +160,9 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                 </form>
             </Card>
 
-            {/* ID-Card Grid */}
-            {weapons.length === 0 ? (
-                <Card className="animate-fade-up">
+            {/* Grid Kartu Senjata */}
+            {weapons.data.length === 0 ? (
+                <Card className="animate-fade-up rounded-[10px]">
                     <EmptyState
                         title="Data senjata tidak ditemukan"
                         description="Coba ubah kata kunci pencarian atau reset filter kategori."
@@ -149,32 +177,27 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                     />
                 </Card>
             ) : (
-                <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                    {weapons.map((weapon, index) => (
-                        <article
-                            key={weapon.id}
-                            className="animate-fade-up card-interactive bg-surface rounded-[20px] border border-border shadow-[var(--shadow-card)] overflow-hidden flex flex-col"
-                            style={{ animationDelay: `${Math.min(index * 20, 240)}ms` }}
-                        >
-                            {/* Top ID-Card Bar */}
-                            <div className="bg-navy text-white px-5 py-2.5 flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 min-w-0">
-                                    <span className="px-2 py-0.5 rounded-full bg-white/12 text-[10px] font-bold tracking-[0.14em] uppercase shrink-0">
-                                        ID-Card
-                                    </span>
-                                    <span className="text-[11px] font-medium text-white/80 truncate">
+                <>
+                    <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                        {weapons.data.map((weapon, index) => (
+                            <article
+                                key={weapon.id}
+                                className="animate-fade-up card-interactive bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] overflow-hidden flex flex-col"
+                                style={{ animationDelay: `${Math.min(index * 25, 220)}ms` }}
+                            >
+                                {/* Header Strip (no ID-CARD chip) */}
+                                <div className="bg-navy text-white px-4 py-2 flex items-center justify-between gap-2">
+                                    <span className="text-[11px] font-medium text-white/85 truncate">
                                         {weapon.category.name}
                                     </span>
+                                    <span className="font-mono text-[11px] font-bold text-[#DCE6EC] shrink-0">
+                                        #{String(weapon.id).padStart(3, '0')}
+                                    </span>
                                 </div>
-                                <span className="font-mono text-[11px] font-bold text-[#DCE6EC] shrink-0">
-                                    #{String(weapon.id).padStart(3, '0')}
-                                </span>
-                            </div>
 
-                            {/* Body: Left Metadata + Right Silhouette Frame */}
-                            <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                                <div className="grid grid-cols-12 gap-3.5 items-stretch">
-                                    <div className="col-span-7 flex flex-col justify-between space-y-2.5 min-w-0">
+                                {/* Body: Left Details + Right Silhouette */}
+                                <div className="p-4 flex-1 grid grid-cols-12 gap-3.5 items-stretch">
+                                    <div className="col-span-7 flex flex-col justify-between space-y-3 min-w-0">
                                         <div>
                                             <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                                                 Nama Senjata
@@ -184,7 +207,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                             </h2>
                                         </div>
 
-                                        <div className="grid grid-cols-2 gap-2 pt-1">
+                                        <div className="grid grid-cols-2 gap-2">
                                             <div>
                                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                                                     Satuan
@@ -204,13 +227,12 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                         </div>
                                     </div>
 
-                                    {/* Right Silhouette Slot */}
-                                    <div className="col-span-5 rounded-[12px] bg-[#F6F8FA] border border-border flex items-center justify-center p-2 min-h-[88px]">
+                                    <div className="col-span-5 rounded-[6px] bg-[#F6F8FA] border border-border flex items-center justify-center p-2 min-h-[96px]">
                                         {weapon.image_path ? (
                                             <img
                                                 src={weapon.image_path}
                                                 alt={weapon.name}
-                                                className="w-full h-full object-contain max-h-[76px]"
+                                                className="w-full h-full object-contain max-h-[82px]"
                                                 loading="lazy"
                                             />
                                         ) : (
@@ -223,34 +245,63 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                                 strokeLinecap="round"
                                                 strokeLinejoin="round"
                                             >
-                                                <rect x="3" y="3" width="18" height="18" rx="3" />
+                                                <rect x="3" y="3" width="18" height="18" rx="2" />
                                                 <circle cx="8.5" cy="8.5" r="1.5" />
                                                 <polyline points="21 15 16 10 5 21" />
                                             </svg>
                                         )}
                                     </div>
                                 </div>
+                            </article>
+                        ))}
+                    </section>
 
-                                {/* Bottom QR Strip */}
-                                <div className="pt-3.5 border-t border-border flex items-center justify-between gap-3">
-                                    <div className="min-w-0">
-                                        <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-                                            Kode QR
-                                        </div>
-                                        <div className="mt-0.5 font-mono text-[13px] font-bold text-navy truncate">
-                                            {weapon.qr_code}
-                                        </div>
-                                        <div className="mt-1">
-                                            <Badge tone="neutral">Stok: 0</Badge>
-                                        </div>
-                                    </div>
+                    {/* Pagination */}
+                    {weapons.last_page > 1 && (
+                        <nav
+                            aria-label="Pagination"
+                            className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-3 shadow-[var(--shadow-card)]"
+                        >
+                            <p className="text-[13px] text-text-secondary tabular-nums">
+                                Menampilkan <span className="font-semibold text-navy">{weapons.from ?? 0}</span>
+                                {' '}–{' '}
+                                <span className="font-semibold text-navy">{weapons.to ?? 0}</span> dari{' '}
+                                <span className="font-semibold text-navy">{weapons.total}</span> jenis
+                            </p>
 
-                                    <QrCode value={weapon.qr_code} size={74} />
-                                </div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                {weapons.links.map((link, idx) => {
+                                    const label = formatLinkLabel(link.label);
+                                    if (!link.url) {
+                                        return (
+                                            <span
+                                                key={`${label}-${idx}`}
+                                                className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium text-text-secondary/45 border border-border/60 bg-[#F6F8FA] cursor-not-allowed select-none"
+                                            >
+                                                {label}
+                                            </span>
+                                        );
+                                    }
+
+                                    return (
+                                        <Link
+                                            key={`${label}-${idx}`}
+                                            href={link.url}
+                                            preserveScroll
+                                            className={`btn-press px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums ${
+                                                link.active
+                                                    ? 'bg-navy text-white border-navy'
+                                                    : 'bg-surface text-navy border-border hover:bg-bg'
+                                            }`}
+                                        >
+                                            {label}
+                                        </Link>
+                                    );
+                                })}
                             </div>
-                        </article>
-                    ))}
-                </section>
+                        </nav>
+                    )}
+                </>
             )}
         </AppLayout>
     );

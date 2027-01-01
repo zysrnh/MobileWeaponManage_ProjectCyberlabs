@@ -160,11 +160,11 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                                     </span>
                                 </div>
                                 <p className="mt-2 text-[13px] text-text-secondary">
-                                    Setiap jenis senjata sudah memiliki ID dan kode QR unik. Stok unit belum diinput.
+                                    Katalog jenis senjata terdaftar. Kode QR akan dibuat per unit saat pendataan stok.
                                 </p>
                             </div>
                             <div className="mt-4">
-                                <Badge tone="olive">QR Siap</Badge>
+                                <Badge tone="neutral">Katalog</Badge>
                             </div>
                         </div>
                     ) : (
