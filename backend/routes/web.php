@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\QrPrintController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\WeaponController;
 use App\Models\Category;
 use App\Models\Weapon;
@@ -74,6 +75,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('/qr-print', [QrPrintController::class, 'index'])->name('qr.print');
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users', [UserController::class, 'store'])->name('users.store');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });

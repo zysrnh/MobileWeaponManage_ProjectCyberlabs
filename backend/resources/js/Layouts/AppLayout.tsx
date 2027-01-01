@@ -8,6 +8,7 @@ import {
     Home2BoldDuotone,
     QrCodeBoldDuotone,
     ShieldBoldDuotone,
+    ShieldUserBoldDuotone,
     TagBoldDuotone,
 } from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
@@ -47,6 +48,7 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
     const page = usePage<SharedProps>();
     const currentUrl = page.url.split('?')[0];
     const userName = page.props.auth.user?.name ?? 'Admin';
+    const isSuperAdmin = page.props.auth.user?.role === 'super_admin';
     const initials = userName
         .split(' ')
         .map((part) => part[0])
@@ -93,7 +95,14 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
         };
     }, [mobileMenuOpen, notifOpen]);
 
-    const nav = NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+    const visibleNavItems = isSuperAdmin
+        ? [
+              ...NAV_ITEMS,
+              { key: 'users', label: 'Pengguna', href: '/users', icon: ShieldUserBoldDuotone },
+          ]
+        : NAV_ITEMS;
+
+    const nav = visibleNavItems.map(({ href, label, icon: Icon }) => (
         <Link key={href} href={href} aria-current={isActive(href) ? 'page' : undefined}>
             <Icon size={16} aria-hidden="true" />{label}
         </Link>
