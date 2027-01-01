@@ -135,6 +135,12 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                             <span>Kembali</span>
                         </Button>
                     </Link>
+                    <Link href={`/qr-print?mode=weapon&weapon_id=${weapon.id}`}>
+                        <Button variant="header" size="sm">
+                            <QrCodeBoldDuotone size={16} />
+                            <span>Cetak QR</span>
+                        </Button>
+                    </Link>
                     <Link href={`/weapons/${weapon.id}/stock`}>
                         <Button variant="surface" size="sm">
                             <AddCircleBoldDuotone size={16} />

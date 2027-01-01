@@ -37,7 +37,7 @@ const NAV_ITEMS = [
     { key: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: Home2BoldDuotone },
     { key: 'weapons', label: 'Data Senjata', href: '/weapons', icon: ShieldBoldDuotone },
     { key: 'categories', label: 'Kategori', href: '/categories', icon: TagBoldDuotone },
-    { key: 'qr', label: 'Cetak QR', href: null, icon: QrCodeBoldDuotone },
+    { key: 'qr', label: 'Cetak QR', href: '/qr-print', icon: QrCodeBoldDuotone },
     { key: 'transaksi', label: 'Transaksi', href: null, icon: TransferHorizontalBoldDuotone },
 ];
 
@@ -68,8 +68,8 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
         <>
             <Head title={`${title} — ArmorySync`} />
 
-            <div className="min-h-screen bg-bg text-navy pb-14">
-                <header className="bg-navy text-white pb-20">
+            <div className="app-print-shell min-h-screen bg-bg text-navy pb-14">
+                <header className="app-print-header bg-navy text-white pb-20">
                     <div className="max-w-[1280px] mx-auto px-5 sm:px-8">
                         {/* Navbar */}
                         <div className="h-[68px] flex items-center justify-between gap-4">
@@ -235,7 +235,7 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                     </div>
                 </header>
 
-                <main className="max-w-[1280px] mx-auto px-5 sm:px-8 -mt-12">{children}</main>
+                <main className="app-print-main max-w-[1280px] mx-auto px-5 sm:px-8 -mt-12">{children}</main>
             </div>
         </>
     );

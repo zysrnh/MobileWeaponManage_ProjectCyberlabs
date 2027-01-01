@@ -13,7 +13,7 @@ import {
     TrashBinTrashBoldDuotone,
 } from '@icons-d2/react';
 import { Link, router, usePage } from '@inertiajs/react';
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 
 interface UnitRow {
     id: number;
@@ -53,6 +53,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
     // Tambah stok state (ADM-01 & ADM-02)
     const [targetCount, setTargetCount] = useState<number>(1);
     const [rawCodes, setRawCodes] = useState<string>('');
+    const [isManualEdit, setIsManualEdit] = useState<boolean>(false);
     const [submittingAdd, setSubmittingAdd] = useState(false);
 
     // Kurangi stok state
@@ -103,18 +104,33 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
         };
     }, [rawCodes, targetCount, existingSet]);
 
-    const handleGenerateNext = () => {
-        const count = Math.max(1, Math.min(targetCount || 1, 500));
-        const generated: string[] = [];
-        let num = units.length + 1;
-        while (generated.length < count) {
-            const candidate = `${weapon.code_prefix}-${String(num).padStart(4, '0')}`;
-            if (!existingSet.has(candidate)) {
-                generated.push(candidate);
+    const buildSequentialCodes = useCallback(
+        (count: number) => {
+            const safeCount = Math.max(0, Math.min(count || 0, 2000));
+            if (safeCount === 0) return '';
+            const generated: string[] = [];
+            let num = 1;
+            while (generated.length < safeCount) {
+                const candidate = `${weapon.code_prefix}-${String(num).padStart(4, '0')}`;
+                if (!existingSet.has(candidate)) {
+                    generated.push(candidate);
+                }
+                num += 1;
             }
-            num += 1;
+            return generated.join('\n');
+        },
+        [weapon.code_prefix, existingSet],
+    );
+
+    useEffect(() => {
+        if (!isManualEdit) {
+            setRawCodes(buildSequentialCodes(targetCount));
         }
-        setRawCodes(generated.join('\n'));
+    }, [targetCount, isManualEdit, buildSequentialCodes]);
+
+    const handleResetAuto = () => {
+        setIsManualEdit(false);
+        setRawCodes(buildSequentialCodes(targetCount));
     };
 
     const handleAddSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -131,7 +147,7 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    setRawCodes('');
+                    setIsManualEdit(false);
                     setTargetCount(1);
                 },
                 onFinish: () => setSubmittingAdd(false),
@@ -235,36 +251,55 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
                                     type="number"
                                     min={1}
                                     max={2000}
-                                    value={targetCount}
-                                    onChange={(e) => setTargetCount(Math.max(1, Number(e.target.value) || 1))}
+                                    value={targetCount === 0 ? '' : targetCount}
+                                    onChange={(e) => {
+                                        const raw = e.target.value;
+                                        if (raw === '') {
+                                            setTargetCount(0);
+                                            return;
+                                        }
+                                        const parsed = Math.min(2000, Math.max(1, Number(raw) || 1));
+                                        setTargetCount(parsed);
+                                    }}
+                                    placeholder="Masukkan jumlah..."
                                     className="w-full h-10 px-3.5 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] font-bold text-navy tabular-nums outline-none focus:border-navy-700 focus:bg-white"
                                 />
                             </div>
 
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                className="h-10 rounded-[8px]"
-                                onClick={handleGenerateNext}
-                            >
-                                <CheckReadBoldDuotone size={16} />
-                                <span>Buat Kode Urut</span>
-                            </Button>
+                            {isManualEdit && (
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    size="sm"
+                                    className="h-10 rounded-[8px]"
+                                    onClick={handleResetAuto}
+                                >
+                                    <CheckReadBoldDuotone size={16} />
+                                    <span>Reset Urut Otomatis</span>
+                                </Button>
+                            )}
                         </div>
 
                         <div>
-                            <label
-                                htmlFor="rawCodes"
-                                className="block text-[12px] font-semibold text-navy mb-1.5"
-                            >
-                                Daftar Kode Barang (1 kode per baris)
-                            </label>
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                                <label
+                                    htmlFor="rawCodes"
+                                    className="block text-[12px] font-semibold text-navy"
+                                >
+                                    Daftar Kode Barang (otomatis terisi, bisa diedit manual)
+                                </label>
+                                <span className="text-[11px] font-medium text-text-secondary">
+                                    {isManualEdit ? 'Mode Edit Manual' : 'Otomatis'}
+                                </span>
+                            </div>
                             <textarea
                                 id="rawCodes"
                                 rows={8}
                                 value={rawCodes}
-                                onChange={(e) => setRawCodes(e.target.value)}
+                                onChange={(e) => {
+                                    setIsManualEdit(true);
+                                    setRawCodes(e.target.value);
+                                }}
                                 placeholder={`${weapon.code_prefix}-0001\n${weapon.code_prefix}-0002\n...`}
                                 className="w-full p-3.5 rounded-[8px] bg-[#F6F8FA] border border-border font-mono text-[13px] text-navy placeholder-text-secondary/60 outline-none focus:border-navy-700 focus:bg-white"
                             />

@@ -115,3 +115,44 @@ body {
         transform: none !important;
     }
 }
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+
+    body {
+        background: #FFFFFF !important;
+        color: #0C2435 !important;
+    }
+
+    .app-print-shell {
+        background: #FFFFFF !important;
+        padding-bottom: 0 !important;
+        min-height: auto !important;
+    }
+
+    .app-print-header,
+    .no-print {
+        display: none !important;
+    }
+
+    .app-print-main {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .qr-print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+    }
+
+    .qr-cut-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}

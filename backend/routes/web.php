@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\QrPrintController;
 use App\Http\Controllers\WeaponController;
 use App\Models\Category;
 use App\Models\Weapon;
@@ -49,6 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/weapons/{weapon}/units', [WeaponController::class, 'storeUnits'])->name('weapons.units.store');
     Route::delete('/weapons/{weapon}/units', [WeaponController::class, 'destroyUnits'])->name('weapons.units.destroy');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+    Route::get('/qr-print', [QrPrintController::class, 'index'])->name('qr.print');
 
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });
