@@ -17,7 +17,7 @@ class HistoryController extends Controller
         $date = trim((string) $request->query('date', ''));
 
         $query = WeaponHistory::query()
-            ->with(['weapon:id,category_id,name,code_prefix', 'weapon.category:id,name', 'user:id,name'])
+            ->with(['weapon:id,category_id,name,code_prefix,image_path', 'weapon.category:id,name', 'user:id,name'])
             ->orderByDesc('occurred_at')
             ->orderByDesc('id');
 
@@ -60,6 +60,7 @@ class HistoryController extends Controller
                 'weapon_id' => $h->weapon_id,
                 'weapon_name' => $h->weapon?->name ?? '-',
                 'weapon_prefix' => $h->weapon?->code_prefix ?? '-',
+                'weapon_image' => $h->weapon?->image_path,
                 'category_name' => $h->weapon?->category?->name ?? '-',
                 'borrower_name' => $h->borrower_name,
                 'borrower_unit' => $h->borrower_unit,

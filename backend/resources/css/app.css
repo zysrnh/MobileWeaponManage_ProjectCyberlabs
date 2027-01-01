@@ -23,7 +23,12 @@
     --shadow-card-hover: 0 10px 30px #0c24351a;
 }
 
-body { background: var(--color-bg); color: var(--color-navy); font: 14px/1.5 var(--font-sans); }
+body {
+    background-color: var(--color-bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%23d4dee6' stroke-width='1'/%3E%3Ccircle cx='24' cy='24' r='1.1' fill='%23c6d3dd'/%3E%3C/svg%3E");
+    color: var(--color-navy);
+    font: 14px/1.5 var(--font-sans);
+}
 svg { flex-shrink: 0; }
 button:enabled { cursor: pointer; }
 :is(a, button, input, textarea, select):focus-visible {
@@ -39,7 +44,7 @@ button[aria-label="Hapus pencarian"] {
     width: 44px;
     height: 44px;
 }
-.wrap { max-width: 1280px; margin-inline: auto; padding-inline: 32px; }
+.wrap { max-width: 100%; margin-inline: auto; padding-inline: 20px; }
 .topbar { color: white; background: var(--color-navy); position: relative; z-index: 45; }
 .topbar :focus-visible { outline-color: white; outline-offset: -3px; }
 .brand {

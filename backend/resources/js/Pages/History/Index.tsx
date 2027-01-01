@@ -4,6 +4,7 @@ import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { SelectDropdown } from '@/Components/SelectDropdown';
+import { WeaponImage } from '@/Components/WeaponImage';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
     ClockCircleBoldDuotone,
@@ -22,6 +23,7 @@ interface HistoryItem {
     weapon_id: number;
     weapon_name: string;
     weapon_prefix: string;
+    weapon_image: string | null;
     category_name: string;
     borrower_name: string | null;
     borrower_unit: string | null;
@@ -329,15 +331,27 @@ export default function HistoryIndex({
                                                         {item.unit_code}
                                                     </span>
                                                 </td>
-                                                <td data-label="Senjata" className="py-1.5 px-4 ">
-                                                    <Link
-                                                        href={`/weapons/${item.weapon_id}`}
-                                                        className="font-semibold text-navy hover:text-navy-700 hover:underline"
-                                                    >
-                                                        {item.weapon_name}
-                                                    </Link>
-                                                    <div className="text-[11px] text-text-secondary">
-                                                        {item.category_name}
+                                                <td data-label="Senjata" className="py-1.5 px-4">
+                                                    <div className="flex items-center gap-2.5 min-w-0">
+                                                        <div className="w-12 h-8 rounded-[6px] bg-[#F6F8FA] border border-border p-1 flex items-center justify-center shrink-0">
+                                                            <WeaponImage
+                                                                src={item.weapon_image}
+                                                                alt={item.weapon_name}
+                                                                lazy
+                                                                className="w-full h-full object-contain"
+                                                            />
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <Link
+                                                                href={`/weapons/${item.weapon_id}`}
+                                                                className="font-semibold text-navy hover:text-navy-700 hover:underline block truncate"
+                                                            >
+                                                                {item.weapon_name}
+                                                            </Link>
+                                                            <div className="text-[11px] text-text-secondary truncate">
+                                                                {item.category_name}
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                 </td>
                                                 <td data-label="Peminjam / catatan" className="py-1.5 px-4 ">
