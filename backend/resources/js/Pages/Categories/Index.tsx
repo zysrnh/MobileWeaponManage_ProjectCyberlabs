@@ -34,7 +34,19 @@ export default function CategoriesIndex({
     filters,
 }: CategoriesIndexProps) {
     const [search, setSearch] = useState(filters.search);
+    const [previewOpen, setPreviewOpen] = useState(false);
     const isFirstRender = useRef(true);
+    const searchBoxRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+                setPreviewOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     useEffect(() => {
         if (isFirstRender.current) {
@@ -69,8 +81,8 @@ export default function CategoriesIndex({
             }
         >
             {/* Live Search Bar */}
-            <Card className="animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px]">
-                <div className="relative">
+            <Card className="relative z-30 animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px]">
+                <div ref={searchBoxRef} className="relative">
                     <MagnifierBoldDuotone
                         size={18}
                         className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -78,19 +90,63 @@ export default function CategoriesIndex({
                     <input
                         type="text"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onFocus={() => setPreviewOpen(true)}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPreviewOpen(true);
+                        }}
                         placeholder="Ketik untuk mencari kategori senjata..."
                         className="w-full h-10 pl-10 pr-10 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
                     />
                     {search && (
                         <button
                             type="button"
-                            onClick={handleReset}
+                            onClick={() => {
+                                handleReset();
+                                setPreviewOpen(false);
+                            }}
                             aria-label="Hapus pencarian"
                             className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-navy cursor-pointer"
                         >
                             <CloseLinear size={16} />
                         </button>
+                    )}
+
+                    {previewOpen && search.trim().length > 0 && (
+                        <div className="animate-dropdown-in absolute left-0 right-0 mt-1.5 rounded-[10px] bg-surface border border-border shadow-[var(--shadow-card-hover)] overflow-hidden z-40">
+                            <div className="px-3.5 py-2 bg-[#F6F8FA] border-b border-border flex items-center justify-between text-[11px] font-semibold text-text-secondary">
+                                <span>Preview Kategori ({categories.length})</span>
+                                <span>Klik untuk lihat senjata</span>
+                            </div>
+
+                            {categories.length === 0 ? (
+                                <div className="px-4 py-4 text-[13px] text-text-secondary text-center">
+                                    Tidak ada kategori yang cocok dengan &ldquo;{search}&rdquo;.
+                                </div>
+                            ) : (
+                                <ul className="divide-y divide-border max-h-72 overflow-y-auto">
+                                    {categories.slice(0, 5).map((cat) => (
+                                        <li key={cat.id}>
+                                            <Link
+                                                href={`/weapons?category=${encodeURIComponent(cat.slug)}`}
+                                                onClick={() => setPreviewOpen(false)}
+                                                className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#F6F8FA] transition-colors"
+                                            >
+                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-bg text-navy-700 shrink-0">
+                                                        #{String(cat.id).padStart(2, '0')}
+                                                    </span>
+                                                    <span className="text-[13px] font-bold text-navy truncate">
+                                                        {cat.name}
+                                                    </span>
+                                                </div>
+                                                <Badge tone="navy">{cat.weapons_count} jenis</Badge>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
                     )}
                 </div>
             </Card>

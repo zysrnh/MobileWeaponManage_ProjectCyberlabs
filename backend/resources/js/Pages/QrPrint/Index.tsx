@@ -18,7 +18,7 @@ import {
     TagBoldDuotone,
 } from '@icons-d2/react';
 import { router } from '@inertiajs/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type PrintMode = 'weapon' | 'category' | 'all';
 type LabelSizeKey = 'L' | 'M' | 'S';
@@ -101,6 +101,18 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
     const [weaponCategoryFilter, setWeaponCategoryFilter] = useState('');
     const [selectedUnitIds, setSelectedUnitIds] = useState<number[]>([]);
     const [enabledSizes, setEnabledSizes] = useState<LabelSizeKey[]>(['L', 'M', 'S']);
+    const [previewOpen, setPreviewOpen] = useState(false);
+    const searchBoxRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+                setPreviewOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     // Default-select all loaded units whenever the unit list changes
     useEffect(() => {
@@ -226,7 +238,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
             }
         >
             {/* Mode Selector + Print Controls (hidden when printing) */}
-            <Card className="no-print animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px] space-y-4">
+            <Card className="no-print relative z-30 animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px] space-y-4">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
                     {/* 3 Mode Cetak */}
                     <div className="inline-flex flex-wrap items-center gap-1.5 bg-[#F6F8FA] p-1 rounded-[10px] border border-border">
@@ -311,7 +323,7 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                 {selection.mode === 'weapon' && (
                     <div className="pt-3 border-t border-border space-y-3">
                         <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-                            <div className="relative flex-1">
+                            <div ref={searchBoxRef} className="relative flex-1">
                                 <MagnifierBoldDuotone
                                     size={17}
                                     className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"
@@ -319,19 +331,90 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                 <input
                                     type="text"
                                     value={weaponSearch}
-                                    onChange={(e) => setWeaponSearch(e.target.value)}
+                                    onFocus={() => setPreviewOpen(true)}
+                                    onChange={(e) => {
+                                        setWeaponSearch(e.target.value);
+                                        setPreviewOpen(true);
+                                    }}
                                     placeholder="Cari senjata yang mau dicetak QR-nya..."
                                     className="w-full h-10 pl-10 pr-9 rounded-[8px] bg-[#F6F8FA] border border-border text-[13.5px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white"
                                 />
                                 {weaponSearch && (
                                     <button
                                         type="button"
-                                        onClick={() => setWeaponSearch('')}
+                                        onClick={() => {
+                                            setWeaponSearch('');
+                                            setPreviewOpen(false);
+                                        }}
                                         className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full flex items-center justify-center text-text-secondary hover:text-navy hover:bg-border/60 cursor-pointer"
                                         aria-label="Hapus pencarian"
                                     >
                                         <CloseLinear size={14} />
                                     </button>
+                                )}
+
+                                {previewOpen && weaponSearch.trim().length > 0 && (
+                                    <div className="animate-dropdown-in absolute left-0 right-0 mt-1.5 rounded-[10px] bg-surface border border-border shadow-[var(--shadow-card-hover)] overflow-hidden z-40">
+                                        <div className="px-3.5 py-2 bg-[#F6F8FA] border-b border-border flex items-center justify-between text-[11px] font-semibold text-text-secondary">
+                                            <span>Preview Senjata ({filteredWeapons.length})</span>
+                                            <span>Klik untuk pilih &amp; cetak QR</span>
+                                        </div>
+
+                                        {filteredWeapons.length === 0 ? (
+                                            <div className="px-4 py-4 text-[13px] text-text-secondary text-center">
+                                                Tidak ada senjata yang cocok dengan &ldquo;{weaponSearch}&rdquo;.
+                                            </div>
+                                        ) : (
+                                            <ul className="divide-y divide-border max-h-72 overflow-y-auto">
+                                                {filteredWeapons.slice(0, 5).map((item) => (
+                                                    <li key={item.id}>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setPreviewOpen(false);
+                                                                selectWeapon(item.id);
+                                                            }}
+                                                            className="w-full text-left flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#F6F8FA] transition-colors cursor-pointer"
+                                                        >
+                                                            <div className="flex items-center gap-3 min-w-0">
+                                                                <div className="w-12 h-9 rounded-[6px] bg-[#F6F8FA] border border-border flex items-center justify-center p-1 shrink-0">
+                                                                    {item.image_path ? (
+                                                                        <img
+                                                                            src={item.image_path}
+                                                                            alt={item.name}
+                                                                            className="w-full h-full object-contain"
+                                                                        />
+                                                                    ) : (
+                                                                        <GalleryBoldDuotone
+                                                                            size={16}
+                                                                            className="text-text-secondary/50"
+                                                                        />
+                                                                    )}
+                                                                </div>
+                                                                <div className="min-w-0">
+                                                                    <div className="text-[13px] font-bold text-navy truncate">
+                                                                        {item.name}
+                                                                    </div>
+                                                                    <div className="text-[11px] text-text-secondary truncate">
+                                                                        {item.category.name}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-2 shrink-0">
+                                                                <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-bg text-navy-700">
+                                                                    {item.code_prefix}
+                                                                </span>
+                                                                <span className="text-[11.5px] font-semibold text-text-secondary tabular-nums">
+                                                                    {item.units_count} unit
+                                                                </span>
+                                                            </div>
+                                                        </button>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
                                 )}
                             </div>
 
