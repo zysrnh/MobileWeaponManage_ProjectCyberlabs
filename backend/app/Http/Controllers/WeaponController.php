@@ -92,7 +92,7 @@ class WeaponController extends Controller
         }
 
         $units = $unitsQuery
-            ->paginate(12)
+            ->paginate(6)
             ->withQueryString()
             ->through(fn (WeaponUnit $unit) => [
                 'id' => $unit->id,

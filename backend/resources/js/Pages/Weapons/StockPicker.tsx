@@ -49,7 +49,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
     const [currentPage, setCurrentPage] = useState(1);
     const searchBoxRef = useRef<HTMLDivElement>(null);
 
-    const perPage = 12;
+    const perPage = 8;
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -110,7 +110,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                 </Badge>
             }
         >
-            <Card className="relative z-30 animate-fade-up mb-5 p-4 rounded-[10px]">
+            <Card className="relative z-30 animate-fade-up mb-3.5 p-3 rounded-[10px]">
                 <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
                     <div ref={searchBoxRef} className="relative flex-1">
                         <MagnifierBoldDuotone
@@ -281,7 +281,7 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                     {totalPages > 1 && (
                         <nav
                             aria-label="Pagination"
-                            className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2.5 shadow-[var(--shadow-card)]"
+                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
                         >
                             <p className="text-[13px] text-text-secondary tabular-nums">
                                 Menampilkan{' '}

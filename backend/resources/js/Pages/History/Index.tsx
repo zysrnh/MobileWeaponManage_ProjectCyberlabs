@@ -186,43 +186,43 @@ export default function HistoryIndex({
             }
         >
             {/* Summary Strip */}
-            <section className="animate-fade-up grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3.5">
-                <Card className="p-3 rounded-[10px]">
+            <section className="animate-fade-up grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+                <Card className="p-2.5 rounded-[10px]">
                     <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
                         Stok Masuk
                     </div>
-                    <div className="mt-0.5 text-[22px] font-bold text-olive tabular-nums leading-tight">
+                    <div className="mt-0.5 text-[20px] font-bold text-olive tabular-nums leading-tight">
                         {summary.masuk.toLocaleString('id-ID')}
                     </div>
                 </Card>
-                <Card className="p-3 rounded-[10px]">
+                <Card className="p-2.5 rounded-[10px]">
                     <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
                         Stok Keluar
                     </div>
-                    <div className="mt-0.5 text-[22px] font-bold text-navy-700 tabular-nums leading-tight">
+                    <div className="mt-0.5 text-[20px] font-bold text-navy-700 tabular-nums leading-tight">
                         {summary.keluar.toLocaleString('id-ID')}
                     </div>
                 </Card>
-                <Card className="p-3 rounded-[10px]">
+                <Card className="p-2.5 rounded-[10px]">
                     <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
                         Peminjaman
                     </div>
-                    <div className="mt-0.5 text-[22px] font-bold text-navy tabular-nums leading-tight">
+                    <div className="mt-0.5 text-[20px] font-bold text-navy tabular-nums leading-tight">
                         {summary.pinjam.toLocaleString('id-ID')}
                     </div>
                 </Card>
-                <Card className="p-3 rounded-[10px]">
+                <Card className="p-2.5 rounded-[10px]">
                     <div className="text-[10.5px] font-semibold uppercase tracking-wider text-text-secondary">
                         Pengembalian
                     </div>
-                    <div className="mt-0.5 text-[22px] font-bold text-olive tabular-nums leading-tight">
+                    <div className="mt-0.5 text-[20px] font-bold text-olive tabular-nums leading-tight">
                         {summary.kembali.toLocaleString('id-ID')}
                     </div>
                 </Card>
             </section>
 
             {/* Filter Bar */}
-            <Card className="relative z-30 animate-fade-up mb-3.5 p-3 rounded-[10px]">
+            <Card className="relative z-30 animate-fade-up mb-3 p-2.5 rounded-[10px]">
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
                     <div className="md:col-span-5 relative">
                         <MagnifierBoldDuotone
@@ -314,12 +314,12 @@ export default function HistoryIndex({
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="bg-[#F6F8FA] border-b border-border text-[11px] font-bold uppercase tracking-wider text-text-secondary">
-                                        <th className="py-2.5 px-4">Waktu (Tgl / Bln / Thn / Jam)</th>
-                                        <th className="py-2.5 px-4">Aktivitas</th>
-                                        <th className="py-2.5 px-4">Kode Unit</th>
-                                        <th className="py-2.5 px-4">Senjata</th>
-                                        <th className="py-2.5 px-4">Peminjam / Keterangan</th>
-                                        <th className="py-2.5 px-4">Petugas</th>
+                                        <th className="py-2 px-4">Waktu (Tgl / Bln / Thn / Jam)</th>
+                                        <th className="py-2 px-4">Aktivitas</th>
+                                        <th className="py-2 px-4">Kode Unit</th>
+                                        <th className="py-2 px-4">Senjata</th>
+                                        <th className="py-2 px-4">Peminjam / Keterangan</th>
+                                        <th className="py-2 px-4">Petugas</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border text-[12.5px]">
@@ -333,7 +333,7 @@ export default function HistoryIndex({
                                                 key={item.id}
                                                 className="hover:bg-[#FAFBFD] transition-colors"
                                             >
-                                                <td className="py-2 px-4 whitespace-nowrap">
+                                                <td className="py-1.5 px-4 whitespace-nowrap">
                                                     <div className="font-semibold text-navy tabular-nums">
                                                         {item.occurred_date}
                                                     </div>
@@ -341,15 +341,15 @@ export default function HistoryIndex({
                                                         {item.occurred_time} WIB
                                                     </div>
                                                 </td>
-                                                <td className="py-2 px-4 whitespace-nowrap">
+                                                <td className="py-1.5 px-4 whitespace-nowrap">
                                                     <Badge tone={meta.tone}>{meta.label}</Badge>
                                                 </td>
-                                                <td className="py-2 px-4 whitespace-nowrap">
+                                                <td className="py-1.5 px-4 whitespace-nowrap">
                                                     <span className="font-mono text-[12.5px] font-bold text-navy">
                                                         {item.unit_code}
                                                     </span>
                                                 </td>
-                                                <td className="py-2 px-4 min-w-[200px]">
+                                                <td className="py-1.5 px-4 min-w-[200px]">
                                                     <Link
                                                         href={`/weapons/${item.weapon_id}`}
                                                         className="font-semibold text-navy hover:text-navy-700 hover:underline"
@@ -360,7 +360,7 @@ export default function HistoryIndex({
                                                         {item.category_name}
                                                     </div>
                                                 </td>
-                                                <td className="py-2 px-4 min-w-[210px]">
+                                                <td className="py-1.5 px-4 min-w-[210px]">
                                                     {item.borrower_name ? (
                                                         <div>
                                                             <div className="font-semibold text-navy">
@@ -395,7 +395,7 @@ export default function HistoryIndex({
                     {histories.last_page > 1 && (
                         <nav
                             aria-label="Pagination"
-                            className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-3 shadow-[var(--shadow-card)]"
+                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
                         >
                             <p className="text-[13px] text-text-secondary tabular-nums">
                                 Menampilkan <span className="font-semibold text-navy">{histories.from ?? 0}</span>

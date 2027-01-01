@@ -79,11 +79,11 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
         <>
             <Head title={`${title} — ArmorySync`} />
 
-            <div className="app-print-shell min-h-screen bg-bg text-navy pb-6">
-                <header className="app-print-header bg-navy text-white pb-16">
+            <div className="app-print-shell min-h-screen bg-bg text-navy pb-3">
+                <header className="app-print-header bg-navy text-white pb-12">
                     <div className="w-full px-4 sm:px-6">
                         {/* Navbar */}
-                        <div className="h-[68px] flex items-center justify-between gap-4">
+                        <div className="h-[56px] flex items-center justify-between gap-4">
                             <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
                                 <div className="w-9 h-9 rounded-[10px] bg-white p-1 flex items-center justify-center shrink-0">
                                     <img
@@ -237,16 +237,16 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                         )}
 
                         {/* Page Title Row */}
-                        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <h1 className="text-[32px] font-bold tracking-[-0.03em] text-white leading-tight">
+                        <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                            <h1 className="text-[24px] font-bold tracking-[-0.03em] text-white leading-tight">
                                 {heading}
                             </h1>
-                            {actions && <div className="flex flex-wrap items-center gap-3">{actions}</div>}
+                            {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
                         </div>
                     </div>
                 </header>
 
-                <main className="app-print-main w-full px-4 sm:px-6 -mt-10">{children}</main>
+                <main className="app-print-main w-full px-4 sm:px-6 -mt-8">{children}</main>
             </div>
         </>
     );

@@ -75,13 +75,13 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
             }
         >
             {/* 4-Column Stat Grid */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <StatCard
                     label="Total Unit"
                     value={totalUnit}
                     unit="Pucuk"
                     iconTone="navy"
-                    className="animate-fade-up"
+                    className="animate-fade-up p-4"
                     style={{ animationDelay: '0ms' }}
                     icon={<Widget2BoldDuotone size={22} />}
                 />
@@ -93,7 +93,7 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
                     badge={tersediaPct}
                     badgeTone="olive"
                     iconTone="olive"
-                    className="animate-fade-up"
+                    className="animate-fade-up p-4"
                     style={{ animationDelay: '40ms' }}
                     icon={<CheckCircleBoldDuotone size={22} />}
                 />
@@ -105,7 +105,7 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
                     badge={keluarPct}
                     badgeTone="navy"
                     iconTone="steel"
-                    className="animate-fade-up"
+                    className="animate-fade-up p-4"
                     style={{ animationDelay: '80ms' }}
                     icon={<Logout2BoldDuotone size={22} />}
                 />
@@ -114,18 +114,18 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
                     label="History Hari Ini"
                     value={transaksiHariIni}
                     iconTone="soft"
-                    className="animate-fade-up"
+                    className="animate-fade-up p-4"
                     style={{ animationDelay: '120ms' }}
                     icon={<RefreshCircleBoldDuotone size={22} />}
                 />
             </section>
 
             {/* 3-Column Equal Height Cards */}
-            <section className="mt-5 grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
+            <section className="mt-3.5 grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
                 {/* Ringkasan Jenis Barang */}
                 <Card
                     href={jenisCount > 0 ? '/weapons' : undefined}
-                    className="animate-fade-up flex flex-col h-full"
+                    className="animate-fade-up flex flex-col h-full p-4"
                     style={{ animationDelay: '160ms' }}
                 >
                     <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
@@ -172,7 +172,7 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
                 {/* History Terbaru */}
                 <Card
                     href="/history"
-                    className="animate-fade-up flex flex-col h-full"
+                    className="animate-fade-up flex flex-col h-full p-4"
                     style={{ animationDelay: '200ms' }}
                 >
                     <div className="flex items-baseline justify-between gap-2 min-h-[28px]">
@@ -232,7 +232,7 @@ export default function Dashboard({ stats, topCategories, recentHistories = [] }
                 {/* Distribusi per Kategori */}
                 <Card
                     href={kategoriCount > 0 ? '/categories' : undefined}
-                    className="animate-fade-up flex flex-col h-full"
+                    className="animate-fade-up flex flex-col h-full p-4"
                     style={{ animationDelay: '240ms' }}
                 >
                     <div className="flex items-baseline justify-between gap-2 min-h-[28px]">

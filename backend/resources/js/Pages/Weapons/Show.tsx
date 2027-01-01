@@ -201,21 +201,21 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
             )}
 
             {/* Weapon Summary + Stock Overview Card */}
-            <Card className="animate-fade-up mb-5 p-5 rounded-[10px]">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    <div className="lg:col-span-4 rounded-[8px] bg-[#F6F8FA] border border-border p-4 flex items-center justify-center min-h-[140px]">
+            <Card className="animate-fade-up mb-3.5 p-3.5 rounded-[10px]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                    <div className="lg:col-span-3 rounded-[8px] bg-[#F6F8FA] border border-border p-2.5 flex items-center justify-center min-h-[96px]">
                         {weapon.image_path ? (
                             <img
                                 src={weapon.image_path}
                                 alt={weapon.name}
-                                className="max-h-[112px] w-full object-contain"
+                                className="max-h-[80px] w-full object-contain"
                             />
                         ) : (
-                            <GalleryBoldDuotone size={36} className="text-text-secondary/45" />
+                            <GalleryBoldDuotone size={30} className="text-text-secondary/45" />
                         )}
                     </div>
 
-                    <div className="lg:col-span-8 flex flex-col justify-between gap-4">
+                    <div className="lg:col-span-9 flex flex-col justify-between gap-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge tone="navy">{weapon.category.name}</Badge>
                             <Badge tone="neutral">Satuan: {weapon.unit}</Badge>
@@ -335,11 +335,11 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                 </Card>
             ) : (
                 <>
-                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         {units.data.map((unit) => (
                             <div
                                 key={unit.id}
-                                className="bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] p-4 flex items-center justify-between gap-3"
+                                className="bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] p-3 flex items-center justify-between gap-3"
                             >
                                 <div className="min-w-0 space-y-2">
                                     <div>
@@ -388,7 +388,7 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                                     </div>
                                 </div>
 
-                                <QrCode value={unit.code} size={76} />
+                                <QrCode value={unit.code} size={64} />
                             </div>
                         ))}
                     </section>
@@ -480,7 +480,7 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                     {units.last_page > 1 && (
                         <nav
                             aria-label="Pagination"
-                            className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-3 shadow-[var(--shadow-card)]"
+                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
                         >
                             <p className="text-[13px] text-text-secondary tabular-nums">
                                 Menampilkan <span className="font-semibold text-navy">{units.from ?? 0}</span>

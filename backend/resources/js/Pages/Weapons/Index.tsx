@@ -149,7 +149,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
             }
         >
             {/* Live Search + Preview Dropdown + Custom Category Select */}
-            <Card className="animate-fade-up relative z-30 mb-5 p-4 sm:p-5 rounded-[10px]">
+            <Card className="animate-fade-up relative z-30 mb-3.5 p-3 rounded-[10px]">
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                     <div ref={searchBoxRef} className="relative flex-1">
                         <MagnifierBoldDuotone
@@ -266,7 +266,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                 style={{ animationDelay: `${Math.min(index * 25, 220)}ms` }}
                             >
                                 {/* Header Strip */}
-                                <div className="bg-navy text-white px-4 py-2 flex items-center justify-between gap-2">
+                                <div className="bg-navy text-white px-3.5 py-1.5 flex items-center justify-between gap-2">
                                     <span className="text-[11px] font-medium text-white/85 truncate">
                                         {weapon.category.name}
                                     </span>
@@ -276,13 +276,13 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                 </div>
 
                                 {/* Body */}
-                                <div className="p-4 flex-1 grid grid-cols-12 gap-3.5 items-stretch">
-                                    <div className="col-span-7 flex flex-col justify-between space-y-3 min-w-0">
+                                <div className="p-3 flex-1 grid grid-cols-12 gap-2.5 items-stretch">
+                                    <div className="col-span-7 flex flex-col justify-between space-y-2 min-w-0">
                                         <div>
                                             <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                                                 Nama Senjata
                                             </div>
-                                            <h2 className="mt-0.5 text-[15px] font-bold text-navy leading-snug line-clamp-2">
+                                            <h2 className="mt-0.5 text-[14px] font-bold text-navy leading-snug line-clamp-2">
                                                 {weapon.name}
                                             </h2>
                                         </div>
@@ -292,7 +292,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                                                     Satuan
                                                 </div>
-                                                <div className="text-[13px] font-semibold text-navy">
+                                                <div className="text-[12.5px] font-semibold text-navy">
                                                     {weapon.unit}
                                                 </div>
                                             </div>
@@ -300,29 +300,29 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
                                                     Prefix
                                                 </div>
-                                                <div className="font-mono text-[12px] font-bold text-navy-700">
+                                                <div className="font-mono text-[11.5px] font-bold text-navy-700">
                                                     {weapon.code_prefix}
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="col-span-5 rounded-[6px] bg-[#F6F8FA] border border-border flex items-center justify-center p-2 min-h-[96px]">
+                                    <div className="col-span-5 rounded-[6px] bg-[#F6F8FA] border border-border flex items-center justify-center p-1.5 min-h-[72px]">
                                         {weapon.image_path ? (
                                             <img
                                                 src={weapon.image_path}
                                                 alt={weapon.name}
-                                                className="w-full h-full object-contain max-h-[82px]"
+                                                className="w-full h-full object-contain max-h-[64px]"
                                                 loading="lazy"
                                             />
                                         ) : (
-                                            <GalleryBoldDuotone size={28} className="text-text-secondary/45" />
+                                            <GalleryBoldDuotone size={24} className="text-text-secondary/45" />
                                         )}
                                     </div>
                                 </div>
 
                                 {/* Footer Action Bar */}
-                                <div className="px-4 py-2.5 bg-[#F6F8FA] border-t border-border flex items-center justify-between gap-2">
+                                <div className="px-3.5 py-2 bg-[#F6F8FA] border-t border-border flex items-center justify-between gap-2">
                                     <span className="text-[12px] font-medium text-text-secondary tabular-nums">
                                         {weapon.units_count > 0 ? (
                                             <>
@@ -358,7 +358,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                     {weapons.last_page > 1 && (
                         <nav
                             aria-label="Pagination"
-                            className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-3 shadow-[var(--shadow-card)]"
+                            className="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
                         >
                             <p className="text-[13px] text-text-secondary tabular-nums">
                                 Menampilkan <span className="font-semibold text-navy">{weapons.from ?? 0}</span>

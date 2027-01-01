@@ -116,7 +116,7 @@ export default function CategoriesIndex({
             }
         >
             {/* Live Search Bar */}
-            <Card className="relative z-30 animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px]">
+            <Card className="relative z-30 animate-fade-up mb-3.5 p-3 rounded-[10px]">
                 <div ref={searchBoxRef} className="relative">
                     <MagnifierBoldDuotone
                         size={18}
@@ -199,7 +199,7 @@ export default function CategoriesIndex({
             ) : (
                 <>
                     <Card className="animate-fade-up p-0 overflow-hidden rounded-[10px]">
-                        <div className="px-5 py-3 bg-[#F6F8FA] border-b border-border flex items-center justify-between">
+                        <div className="px-4 py-2.5 bg-[#F6F8FA] border-b border-border flex items-center justify-between">
                             <div className="flex items-center gap-2 text-[13px] font-semibold text-navy">
                                 <LayersBoldDuotone size={18} className="text-navy-700" />
                                 <span>Daftar Kategori ({categories.total})</span>
@@ -214,7 +214,7 @@ export default function CategoriesIndex({
                                 <li key={cat.id}>
                                     <Link
                                         href={`/weapons?category=${encodeURIComponent(cat.slug)}`}
-                                        className="flex items-center justify-between gap-4 px-5 py-3 hover:bg-[#F6F8FA] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-700"
+                                        className="flex items-center justify-between gap-4 px-4 py-2 hover:bg-[#F6F8FA] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-700"
                                     >
                                         <div className="flex items-center gap-3.5 min-w-0">
                                             <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-bg text-navy-700 shrink-0">
@@ -238,7 +238,7 @@ export default function CategoriesIndex({
                     {categories.last_page > 1 && (
                         <nav
                             aria-label="Pagination"
-                            className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2.5 shadow-[var(--shadow-card)]"
+                            className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2 shadow-[var(--shadow-card)]"
                         >
                             <p className="text-[13px] text-text-secondary tabular-nums">
                                 Menampilkan <span className="font-semibold text-navy">{categories.from ?? 0}</span>
