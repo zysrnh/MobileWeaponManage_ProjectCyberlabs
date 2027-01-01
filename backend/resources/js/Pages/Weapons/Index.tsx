@@ -3,7 +3,12 @@ import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { AppLayout } from '@/Layouts/AppLayout';
-import { GalleryBoldDuotone, MagnifierBoldDuotone } from '@icons-d2/react';
+import {
+    AltArrowLeftLinear,
+    AltArrowRightLinear,
+    GalleryBoldDuotone,
+    MagnifierBoldDuotone,
+} from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 
@@ -52,12 +57,24 @@ interface WeaponsIndexProps {
     };
 }
 
-function formatLinkLabel(label: string): string {
-    return label
-        .replace('&laquo; Previous', '← Sebelumnya')
-        .replace('Next &raquo;', 'Berikutnya →')
-        .replace(/&laquo;/g, '«')
-        .replace(/&raquo;/g, '»');
+function renderLinkContent(label: string) {
+    if (label.includes('Previous')) {
+        return (
+            <span className="inline-flex items-center gap-1">
+                <AltArrowLeftLinear size={14} />
+                <span>Sebelumnya</span>
+            </span>
+        );
+    }
+    if (label.includes('Next')) {
+        return (
+            <span className="inline-flex items-center gap-1">
+                <span>Berikutnya</span>
+                <AltArrowRightLinear size={14} />
+            </span>
+        );
+    }
+    return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 }
 
 export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIndexProps) {
@@ -248,30 +265,30 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
 
                             <div className="flex flex-wrap items-center gap-1.5">
                                 {weapons.links.map((link, idx) => {
-                                    const label = formatLinkLabel(link.label);
+                                    const content = renderLinkContent(link.label);
                                     if (!link.url) {
                                         return (
                                             <span
-                                                key={`${label}-${idx}`}
-                                                className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium text-text-secondary/45 border border-border/60 bg-[#F6F8FA] cursor-not-allowed select-none"
+                                                key={`${link.label}-${idx}`}
+                                                className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium text-text-secondary/45 border border-border/60 bg-[#F6F8FA] cursor-not-allowed select-none inline-flex items-center"
                                             >
-                                                {label}
+                                                {content}
                                             </span>
                                         );
                                     }
 
                                     return (
                                         <Link
-                                            key={`${label}-${idx}`}
+                                            key={`${link.label}-${idx}`}
                                             href={link.url}
                                             preserveScroll
-                                            className={`btn-press px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums ${
+                                            className={`btn-press px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums inline-flex items-center ${
                                                 link.active
                                                     ? 'bg-navy text-white border-navy'
                                                     : 'bg-surface text-navy border-border hover:bg-bg'
                                             }`}
                                         >
-                                            {label}
+                                            {content}
                                         </Link>
                                     );
                                 })}

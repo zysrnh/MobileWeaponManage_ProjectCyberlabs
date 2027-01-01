@@ -3,7 +3,6 @@ import {
     BellBoldDuotone,
     CloseLinear,
     HamburgerMenuBoldDuotone,
-    ShieldCheckBoldDuotone,
 } from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
@@ -71,8 +70,12 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                         {/* Navbar */}
                         <div className="h-[68px] flex items-center justify-between gap-4">
                             <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
-                                <div className="w-9 h-9 rounded-[12px] bg-navy-700 border border-white/10 flex items-center justify-center">
-                                    <ShieldCheckBoldDuotone size={20} className="text-white" />
+                                <div className="w-9 h-9 rounded-[10px] bg-white p-1 flex items-center justify-center shrink-0">
+                                    <img
+                                        src="/images/logo.png"
+                                        alt="ArmorySync"
+                                        className="w-full h-full object-contain"
+                                    />
                                 </div>
                                 <span className="text-[16px] font-bold tracking-[-0.02em] text-white">
                                     ArmorySync

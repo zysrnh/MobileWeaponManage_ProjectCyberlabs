@@ -1,6 +1,8 @@
 import { Badge } from '@/Components/Badge';
 import { Card } from '@/Components/Card';
 import { AppLayout } from '@/Layouts/AppLayout';
+import { AltArrowRightLinear, LayersBoldDuotone } from '@icons-d2/react';
+import { Link } from '@inertiajs/react';
 
 interface CategoryItem {
     id: number;
@@ -25,32 +27,42 @@ export default function CategoriesIndex({ categories, totalWeapons }: Categories
                 </Badge>
             }
         >
-            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {categories.map((cat, index) => (
-                    <Card
-                        key={cat.id}
-                        href={`/weapons?category=${encodeURIComponent(cat.slug)}`}
-                        className="animate-fade-up flex flex-col justify-between h-full"
-                        style={{ animationDelay: `${Math.min(index * 30, 240)}ms` }}
-                    >
-                        <div className="flex items-start justify-between gap-3">
-                            <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-bg text-navy-700">
-                                #{String(cat.id).padStart(2, '0')}
-                            </span>
-                            <Badge tone="navy">{cat.weapons_count} jenis</Badge>
-                        </div>
+            <Card className="animate-fade-up p-0 overflow-hidden rounded-[10px]">
+                <div className="px-5 py-3.5 bg-[#F6F8FA] border-b border-border flex items-center justify-between">
+                    <div className="flex items-center gap-2 text-[13px] font-semibold text-navy">
+                        <LayersBoldDuotone size={18} className="text-navy-700" />
+                        <span>Daftar Kategori</span>
+                    </div>
+                    <span className="text-[12px] font-medium text-text-secondary">
+                        Klik baris untuk melihat senjata
+                    </span>
+                </div>
 
-                        <div className="mt-5">
-                            <h2 className="text-[16px] font-semibold text-navy leading-snug">
-                                {cat.name}
-                            </h2>
-                            <p className="mt-1 font-mono text-[12px] text-text-secondary truncate">
-                                {cat.slug}
-                            </p>
-                        </div>
-                    </Card>
-                ))}
-            </section>
+                <ul className="divide-y divide-border">
+                    {categories.map((cat) => (
+                        <li key={cat.id}>
+                            <Link
+                                href={`/weapons?category=${encodeURIComponent(cat.slug)}`}
+                                className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-[#F6F8FA] transition-colors focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-navy-700"
+                            >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[6px] bg-bg text-navy-700 shrink-0">
+                                        #{String(cat.id).padStart(2, '0')}
+                                    </span>
+                                    <span className="text-[14px] font-semibold text-navy truncate">
+                                        {cat.name}
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center gap-3 shrink-0">
+                                    <Badge tone="navy">{cat.weapons_count} jenis</Badge>
+                                    <AltArrowRightLinear size={16} className="text-text-secondary" />
+                                </div>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            </Card>
         </AppLayout>
     );
 }
