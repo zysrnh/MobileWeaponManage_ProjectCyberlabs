@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleUserSeeder::class,
+            CategorySeeder::class,
+            WeaponSeeder::class,
         ]);
     }
 }
