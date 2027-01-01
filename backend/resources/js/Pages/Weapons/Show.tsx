@@ -3,20 +3,22 @@ import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { QrCode } from '@/Components/QrCode';
+import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
+    AddCircleBoldDuotone,
     ArrowLeftBoldDuotone,
     ArrowRightBoldDuotone,
     BoxBoldDuotone,
     CheckCircleBoldDuotone,
+    CloseLinear,
     GalleryBoldDuotone,
     Logout2BoldDuotone,
     MagnifierBoldDuotone,
     QrCodeBoldDuotone,
-    RestartBoldDuotone,
 } from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface UnitItem {
     id: number;
@@ -87,51 +89,64 @@ function renderLinkContent(label: string) {
 export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps) {
     const [search, setSearch] = useState(filters.search);
     const [status, setStatus] = useState(filters.status);
+    const isFirstRender = useRef(true);
 
-    const applyFilter = (nextSearch: string, nextStatus: string) => {
-        router.get(
-            `/weapons/${weapon.id}`,
-            {
-                ...(nextSearch.trim() ? { search: nextSearch.trim() } : {}),
-                ...(nextStatus ? { status: nextStatus } : {}),
-            },
-            { preserveState: true, replace: true },
-        );
-    };
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        applyFilter(search, status);
-    };
+        const timer = setTimeout(() => {
+            const trimmed = search.trim();
+            router.get(
+                `/weapons/${weapon.id}`,
+                {
+                    ...(trimmed ? { search: trimmed } : {}),
+                    ...(status ? { status } : {}),
+                },
+                { preserveState: true, preserveScroll: true, replace: true },
+            );
+        }, 220);
 
-    const handleStatusChange = (nextStatus: string) => {
-        setStatus(nextStatus);
-        applyFilter(search, nextStatus);
-    };
+        return () => clearTimeout(timer);
+    }, [search, status, weapon.id]);
 
     const handleReset = () => {
         setSearch('');
         setStatus('');
-        applyFilter('', '');
     };
+
+    const statusOptions = [
+        { value: '', label: `Semua Status (${weapon.total_units})` },
+        { value: 'tersedia', label: `Tersedia (${weapon.available_units})` },
+        { value: 'keluar', label: `Keluar (${weapon.out_units})` },
+    ];
 
     return (
         <AppLayout
             title={weapon.name}
             heading={weapon.name}
             actions={
-                <Link href="/weapons">
-                    <Button variant="header" size="sm">
-                        <ArrowLeftBoldDuotone size={16} />
-                        <span>Kembali ke Data Senjata</span>
-                    </Button>
-                </Link>
+                <>
+                    <Link href="/weapons">
+                        <Button variant="header" size="sm">
+                            <ArrowLeftBoldDuotone size={16} />
+                            <span>Kembali</span>
+                        </Button>
+                    </Link>
+                    <Link href={`/weapons/${weapon.id}/stock`}>
+                        <Button variant="surface" size="sm">
+                            <AddCircleBoldDuotone size={16} />
+                            <span>Kelola Stok</span>
+                        </Button>
+                    </Link>
+                </>
             }
         >
             {/* Weapon Summary + Stock Overview Card */}
             <Card className="animate-fade-up mb-5 p-5 rounded-[10px]">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    {/* Silhouette */}
                     <div className="lg:col-span-4 rounded-[8px] bg-[#F6F8FA] border border-border p-4 flex items-center justify-center min-h-[140px]">
                         {weapon.image_path ? (
                             <img
@@ -144,7 +159,6 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                         )}
                     </div>
 
-                    {/* Metadata + Stock Breakdown */}
                     <div className="lg:col-span-8 flex flex-col justify-between gap-4">
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge tone="navy">{weapon.category.name}</Badge>
@@ -195,12 +209,9 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                 </div>
             </Card>
 
-            {/* Filter Toolbar for Units */}
-            <Card className="animate-fade-up mb-5 p-4 rounded-[10px]">
-                <form
-                    onSubmit={handleSubmit}
-                    className="flex flex-col md:flex-row md:items-center gap-3"
-                >
+            {/* Live Search + Custom Status Select */}
+            <Card className="animate-fade-up relative z-30 mb-5 p-4 rounded-[10px]">
+                <div className="flex flex-col md:flex-row md:items-center gap-3">
                     <div className="relative flex-1">
                         <MagnifierBoldDuotone
                             size={18}
@@ -210,41 +221,29 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder={`Cari kode unit (contoh: ${weapon.code_prefix}-0001)...`}
-                            className="w-full h-10 pl-10 pr-4 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
+                            placeholder={`Ketik kode unit untuk mencari (contoh: ${weapon.code_prefix}-0001)...`}
+                            className="w-full h-10 pl-10 pr-10 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
                         />
-                    </div>
-
-                    <select
-                        value={status}
-                        onChange={(e) => handleStatusChange(e.target.value)}
-                        aria-label="Filter status unit"
-                        className="h-10 px-3.5 rounded-[8px] bg-[#F6F8FA] border border-border text-[13px] font-medium text-navy outline-none focus:border-navy-700 focus:bg-white md:w-52"
-                    >
-                        <option value="">Semua Status ({weapon.total_units})</option>
-                        <option value="tersedia">Tersedia ({weapon.available_units})</option>
-                        <option value="keluar">Keluar ({weapon.out_units})</option>
-                    </select>
-
-                    <div className="flex items-center gap-2">
-                        <Button type="submit" size="sm" className="h-10 px-5 rounded-[8px]">
-                            <MagnifierBoldDuotone size={16} />
-                            <span>Cari</span>
-                        </Button>
-                        {(filters.search || filters.status) && (
-                            <Button
+                        {search && (
+                            <button
                                 type="button"
-                                variant="secondary"
-                                size="sm"
-                                className="h-10 rounded-[8px]"
-                                onClick={handleReset}
+                                onClick={() => setSearch('')}
+                                aria-label="Hapus pencarian"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-navy cursor-pointer"
                             >
-                                <RestartBoldDuotone size={16} />
-                                <span>Reset</span>
-                            </Button>
+                                <CloseLinear size={16} />
+                            </button>
                         )}
                     </div>
-                </form>
+
+                    <SelectDropdown
+                        value={status}
+                        onChange={setStatus}
+                        options={statusOptions}
+                        ariaLabel="Filter status unit"
+                        className="md:w-56"
+                    />
+                </div>
             </Card>
 
             {/* Unit List + QR Code */}
@@ -258,11 +257,23 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
                         }
                         description={
                             weapon.total_units === 0
-                                ? 'Unit dan kode QR per pucuk akan muncul di sini setelah pendataan stok.'
-                                : 'Coba ubah kode pencarian atau reset filter status.'
+                                ? 'Tambahkan unit melalui halaman Kelola Stok untuk menghasilkan QR per unit.'
+                                : 'Coba ubah kode pencarian atau pilih status lain.'
                         }
-                        actionLabel={filters.search || filters.status ? 'Reset Filter' : undefined}
-                        onAction={filters.search || filters.status ? handleReset : undefined}
+                        actionLabel={
+                            weapon.total_units === 0
+                                ? 'Kelola Stok'
+                                : filters.search || filters.status
+                                  ? 'Reset Filter'
+                                  : undefined
+                        }
+                        onAction={
+                            weapon.total_units === 0
+                                ? () => router.visit(`/weapons/${weapon.id}/stock`)
+                                : filters.search || filters.status
+                                  ? handleReset
+                                  : undefined
+                        }
                         icon={<QrCodeBoldDuotone size={22} />}
                     />
                 </Card>

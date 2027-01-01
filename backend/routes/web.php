@@ -45,6 +45,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/weapons', [WeaponController::class, 'index'])->name('weapons.index');
     Route::get('/weapons/{weapon}', [WeaponController::class, 'show'])->name('weapons.show');
+    Route::get('/weapons/{weapon}/stock', [WeaponController::class, 'stock'])->name('weapons.stock');
+    Route::post('/weapons/{weapon}/units', [WeaponController::class, 'storeUnits'])->name('weapons.units.store');
+    Route::delete('/weapons/{weapon}/units', [WeaponController::class, 'destroyUnits'])->name('weapons.units.destroy');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');

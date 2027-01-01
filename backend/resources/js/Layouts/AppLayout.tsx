@@ -8,7 +8,6 @@ import {
     ShieldBoldDuotone,
     TagBoldDuotone,
     TransferHorizontalBoldDuotone,
-    UploadBoldDuotone,
 } from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
@@ -38,7 +37,6 @@ const NAV_ITEMS = [
     { key: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: Home2BoldDuotone },
     { key: 'weapons', label: 'Data Senjata', href: '/weapons', icon: ShieldBoldDuotone },
     { key: 'categories', label: 'Kategori', href: '/categories', icon: TagBoldDuotone },
-    { key: 'input', label: 'Input Massal', href: null, icon: UploadBoldDuotone },
     { key: 'qr', label: 'Cetak QR', href: null, icon: QrCodeBoldDuotone },
     { key: 'transaksi', label: 'Transaksi', href: null, icon: TransferHorizontalBoldDuotone },
 ];

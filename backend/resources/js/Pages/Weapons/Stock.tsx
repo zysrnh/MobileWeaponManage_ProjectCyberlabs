@@ -1,0 +1,449 @@
+import { Badge } from '@/Components/Badge';
+import { Button } from '@/Components/Button';
+import { Card } from '@/Components/Card';
+import { EmptyState } from '@/Components/EmptyState';
+import { AppLayout } from '@/Layouts/AppLayout';
+import {
+    AddCircleBoldDuotone,
+    ArrowLeftBoldDuotone,
+    CheckCircleBoldDuotone,
+    CheckReadBoldDuotone,
+    DangerTriangleBoldDuotone,
+    MagnifierBoldDuotone,
+    TrashBinTrashBoldDuotone,
+} from '@icons-d2/react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { FormEvent, useMemo, useState } from 'react';
+
+interface UnitRow {
+    id: number;
+    code: string;
+    status: 'tersedia' | 'keluar';
+    last_transaction_at: string | null;
+}
+
+interface StockProps {
+    weapon: {
+        id: number;
+        name: string;
+        unit: string;
+        code_prefix: string;
+        image_path: string | null;
+        category: {
+            id: number;
+            name: string;
+            slug: string;
+        };
+    };
+    units: UnitRow[];
+    existingCodes: string[];
+}
+
+interface PageProps {
+    flash?: {
+        success?: string | null;
+    };
+    errors?: Record<string, string>;
+    [key: string]: unknown;
+}
+
+export default function WeaponStock({ weapon, units, existingCodes }: StockProps) {
+    const { flash, errors } = usePage<PageProps>().props;
+
+    // Tambah stok state (ADM-01 & ADM-02)
+    const [targetCount, setTargetCount] = useState<number>(1);
+    const [rawCodes, setRawCodes] = useState<string>('');
+    const [submittingAdd, setSubmittingAdd] = useState(false);
+
+    // Kurangi stok state
+    const [filterCode, setFilterCode] = useState('');
+    const [selectedIds, setSelectedIds] = useState<number[]>([]);
+    const [submittingDelete, setSubmittingDelete] = useState(false);
+
+    const existingSet = useMemo(() => new Set(existingCodes), [existingCodes]);
+
+    const validation = useMemo(() => {
+        const lines = rawCodes.split(/\r?\n/);
+        const seen = new Set<string>();
+        const validCodes: string[] = [];
+        const dupInInput: string[] = [];
+        const dupInDb: string[] = [];
+        let emptyLines = 0;
+
+        for (const raw of lines) {
+            const code = raw.trim().replace(/\s+/g, ' ');
+            if (code === '') {
+                emptyLines += 1;
+                continue;
+            }
+            if (seen.has(code)) {
+                dupInInput.push(code);
+                continue;
+            }
+            seen.add(code);
+            if (existingSet.has(code)) {
+                dupInDb.push(code);
+                continue;
+            }
+            validCodes.push(code);
+        }
+
+        const isMatch =
+            targetCount >= 1 &&
+            validCodes.length === targetCount &&
+            dupInInput.length === 0 &&
+            dupInDb.length === 0;
+
+        return {
+            validCodes,
+            dupInInput,
+            dupInDb,
+            emptyLines,
+            isMatch,
+        };
+    }, [rawCodes, targetCount, existingSet]);
+
+    const handleGenerateNext = () => {
+        const count = Math.max(1, Math.min(targetCount || 1, 500));
+        const generated: string[] = [];
+        let num = units.length + 1;
+        while (generated.length < count) {
+            const candidate = `${weapon.code_prefix}-${String(num).padStart(4, '0')}`;
+            if (!existingSet.has(candidate)) {
+                generated.push(candidate);
+            }
+            num += 1;
+        }
+        setRawCodes(generated.join('\n'));
+    };
+
+    const handleAddSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!validation.isMatch || submittingAdd) return;
+
+        setSubmittingAdd(true);
+        router.post(
+            `/weapons/${weapon.id}/units`,
+            {
+                target_count: targetCount,
+                codes: validation.validCodes,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setRawCodes('');
+                    setTargetCount(1);
+                },
+                onFinish: () => setSubmittingAdd(false),
+            },
+        );
+    };
+
+    const filteredUnits = useMemo(() => {
+        const q = filterCode.trim().toLowerCase();
+        if (!q) return units;
+        return units.filter((u) => u.code.toLowerCase().includes(q));
+    }, [units, filterCode]);
+
+    const availableVisibleIds = useMemo(
+        () => filteredUnits.filter((u) => u.status === 'tersedia').map((u) => u.id),
+        [filteredUnits],
+    );
+
+    const toggleId = (id: number) => {
+        setSelectedIds((prev) =>
+            prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+        );
+    };
+
+    const toggleAllAvailable = () => {
+        const allSelected =
+            availableVisibleIds.length > 0 &&
+            availableVisibleIds.every((id) => selectedIds.includes(id));
+
+        if (allSelected) {
+            setSelectedIds((prev) => prev.filter((id) => !availableVisibleIds.includes(id)));
+        } else {
+            setSelectedIds((prev) => Array.from(new Set([...prev, ...availableVisibleIds])));
+        }
+    };
+
+    const handleDeleteSelected = () => {
+        if (selectedIds.length === 0 || submittingDelete) return;
+
+        setSubmittingDelete(true);
+        router.delete(`/weapons/${weapon.id}/units`, {
+            data: { unit_ids: selectedIds },
+            preserveScroll: true,
+            onSuccess: () => setSelectedIds([]),
+            onFinish: () => setSubmittingDelete(false),
+        });
+    };
+
+    return (
+        <AppLayout
+            title={`Kelola Stok — ${weapon.name}`}
+            heading={`Kelola Stok: ${weapon.name}`}
+            actions={
+                <Link href={`/weapons/${weapon.id}`}>
+                    <Button variant="header" size="sm">
+                        <ArrowLeftBoldDuotone size={16} />
+                        <span>Kembali ke Detail</span>
+                    </Button>
+                </Link>
+            }
+        >
+            {/* Feedback Banner */}
+            {flash?.success && (
+                <div className="animate-fade-up mb-5 rounded-[10px] bg-olive text-white px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-semibold shadow-[var(--shadow-card)]">
+                    <CheckCircleBoldDuotone size={20} className="shrink-0" />
+                    <span>{flash.success}</span>
+                </div>
+            )}
+
+            {(errors?.codes || errors?.unit_ids) && (
+                <div className="animate-fade-up mb-5 rounded-[10px] bg-red-700 text-white px-4 py-3 flex items-center gap-2.5 text-[13.5px] font-semibold shadow-[var(--shadow-card)]">
+                    <DangerTriangleBoldDuotone size={20} className="shrink-0" />
+                    <span>{errors.codes || errors.unit_ids}</span>
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                {/* Left Column: Tambah Stok (ADM-01 & ADM-02) */}
+                <Card className="lg:col-span-6 rounded-[10px] p-5">
+                    <div className="flex items-center justify-between gap-2 pb-4 border-b border-border">
+                        <div className="flex items-center gap-2">
+                            <AddCircleBoldDuotone size={20} className="text-olive" />
+                            <h2 className="text-[16px] font-bold text-navy">Tambah Unit Stok</h2>
+                        </div>
+                        <Badge tone="neutral" className="font-mono">
+                            {weapon.code_prefix}
+                        </Badge>
+                    </div>
+
+                    <form onSubmit={handleAddSubmit} className="mt-4 space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+                            <div className="flex-1">
+                                <label
+                                    htmlFor="targetCount"
+                                    className="block text-[12px] font-semibold text-navy mb-1.5"
+                                >
+                                    Jumlah Unit Ditambahkan ({weapon.unit})
+                                </label>
+                                <input
+                                    id="targetCount"
+                                    type="number"
+                                    min={1}
+                                    max={2000}
+                                    value={targetCount}
+                                    onChange={(e) => setTargetCount(Math.max(1, Number(e.target.value) || 1))}
+                                    className="w-full h-10 px-3.5 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] font-bold text-navy tabular-nums outline-none focus:border-navy-700 focus:bg-white"
+                                />
+                            </div>
+
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className="h-10 rounded-[8px]"
+                                onClick={handleGenerateNext}
+                            >
+                                <CheckReadBoldDuotone size={16} />
+                                <span>Buat Kode Urut</span>
+                            </Button>
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="rawCodes"
+                                className="block text-[12px] font-semibold text-navy mb-1.5"
+                            >
+                                Daftar Kode Barang (1 kode per baris)
+                            </label>
+                            <textarea
+                                id="rawCodes"
+                                rows={8}
+                                value={rawCodes}
+                                onChange={(e) => setRawCodes(e.target.value)}
+                                placeholder={`${weapon.code_prefix}-0001\n${weapon.code_prefix}-0002\n...`}
+                                className="w-full p-3.5 rounded-[8px] bg-[#F6F8FA] border border-border font-mono text-[13px] text-navy placeholder-text-secondary/60 outline-none focus:border-navy-700 focus:bg-white"
+                            />
+                        </div>
+
+                        {/* Live Validation Summary (ADM-02) */}
+                        <div className="grid grid-cols-3 gap-2.5 text-center">
+                            <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-2.5">
+                                <div className="text-[11px] font-medium text-text-secondary">Valid</div>
+                                <div
+                                    className={`text-[18px] font-bold tabular-nums ${
+                                        validation.validCodes.length === targetCount
+                                            ? 'text-olive'
+                                            : 'text-navy'
+                                    }`}
+                                >
+                                    {validation.validCodes.length} / {targetCount}
+                                </div>
+                            </div>
+                            <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-2.5">
+                                <div className="text-[11px] font-medium text-text-secondary">Ganda Input</div>
+                                <div
+                                    className={`text-[18px] font-bold tabular-nums ${
+                                        validation.dupInInput.length > 0 ? 'text-red-700' : 'text-navy'
+                                    }`}
+                                >
+                                    {validation.dupInInput.length}
+                                </div>
+                            </div>
+                            <div className="rounded-[8px] bg-[#F6F8FA] border border-border p-2.5">
+                                <div className="text-[11px] font-medium text-text-secondary">Sudah di DB</div>
+                                <div
+                                    className={`text-[18px] font-bold tabular-nums ${
+                                        validation.dupInDb.length > 0 ? 'text-red-700' : 'text-navy'
+                                    }`}
+                                >
+                                    {validation.dupInDb.length}
+                                </div>
+                            </div>
+                        </div>
+
+                        {(validation.dupInInput.length > 0 || validation.dupInDb.length > 0) && (
+                            <div className="rounded-[8px] bg-red-50 border border-red-200 px-3.5 py-2.5 text-[12px] text-red-800 space-y-1">
+                                {validation.dupInInput.length > 0 && (
+                                    <p>
+                                        <strong>Ganda di input:</strong> {validation.dupInInput.slice(0, 5).join(', ')}
+                                    </p>
+                                )}
+                                {validation.dupInDb.length > 0 && (
+                                    <p>
+                                        <strong>Sudah terdaftar di DB:</strong> {validation.dupInDb.slice(0, 5).join(', ')}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        <Button
+                            type="submit"
+                            disabled={!validation.isMatch || submittingAdd}
+                            className="w-full h-11 rounded-[8px]"
+                        >
+                            <AddCircleBoldDuotone size={18} />
+                            <span>
+                                {submittingAdd
+                                    ? 'Menyimpan...'
+                                    : validation.isMatch
+                                      ? `Simpan ${targetCount} Unit ke Stok`
+                                      : `Lengkapi ${targetCount} Kode Valid untuk Menyimpan`}
+                            </span>
+                        </Button>
+                    </form>
+                </Card>
+
+                {/* Right Column: Kurangi / Hapus Stok */}
+                <Card className="lg:col-span-6 rounded-[10px] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-border">
+                        <div className="flex items-center gap-2">
+                            <TrashBinTrashBoldDuotone size={20} className="text-navy-700" />
+                            <h2 className="text-[16px] font-bold text-navy">
+                                Kurangi / Hapus Stok ({units.length})
+                            </h2>
+                        </div>
+
+                        {selectedIds.length > 0 && (
+                            <button
+                                type="button"
+                                disabled={submittingDelete}
+                                onClick={handleDeleteSelected}
+                                className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-red-700 hover:bg-red-800 text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                                <TrashBinTrashBoldDuotone size={15} />
+                                <span>
+                                    {submittingDelete ? 'Menghapus...' : `Hapus (${selectedIds.length})`}
+                                </span>
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-2.5">
+                        <div className="relative flex-1">
+                            <MagnifierBoldDuotone
+                                size={16}
+                                className="text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                            />
+                            <input
+                                type="text"
+                                value={filterCode}
+                                onChange={(e) => setFilterCode(e.target.value)}
+                                placeholder="Filter kode unit..."
+                                className="w-full h-9 pl-9 pr-3 rounded-[8px] bg-[#F6F8FA] border border-border text-[13px] text-navy outline-none focus:border-navy-700 focus:bg-white"
+                            />
+                        </div>
+
+                        {availableVisibleIds.length > 0 && (
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                className="h-9 rounded-[8px]"
+                                onClick={toggleAllAvailable}
+                            >
+                                {availableVisibleIds.every((id) => selectedIds.includes(id))
+                                    ? 'Batal Pilih'
+                                    : 'Pilih Tersedia'}
+                            </Button>
+                        )}
+                    </div>
+
+                    {filteredUnits.length === 0 ? (
+                        <div className="mt-4">
+                            <EmptyState
+                                title="Belum ada unit terdaftar"
+                                description="Tambahkan unit baru menggunakan form di sebelah kiri."
+                                icon={<TrashBinTrashBoldDuotone size={22} />}
+                            />
+                        </div>
+                    ) : (
+                        <ul className="mt-4 divide-y divide-border border border-border rounded-[8px] max-h-[420px] overflow-y-auto">
+                            {filteredUnits.map((unit) => {
+                                const isOut = unit.status === 'keluar';
+                                const checked = selectedIds.includes(unit.id);
+                                return (
+                                    <li
+                                        key={unit.id}
+                                        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 ${
+                                            isOut ? 'bg-[#F6F8FA]/60 opacity-75' : 'hover:bg-[#F6F8FA]'
+                                        }`}
+                                    >
+                                        <label
+                                            className={`flex items-center gap-3 min-w-0 flex-1 ${
+                                                isOut ? 'cursor-not-allowed' : 'cursor-pointer'
+                                            }`}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                disabled={isOut}
+                                                checked={checked}
+                                                onChange={() => toggleId(unit.id)}
+                                                className="w-4 h-4 accent-navy"
+                                            />
+                                            <span className="font-mono text-[13px] font-bold text-navy truncate">
+                                                {unit.code}
+                                            </span>
+                                        </label>
+
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            {isOut ? (
+                                                <Badge tone="steel">Keluar (Terkunci)</Badge>
+                                            ) : (
+                                                <Badge tone="olive">Tersedia</Badge>
+                                            )}
+                                        </div>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </Card>
+            </div>
+        </AppLayout>
+    );
+}

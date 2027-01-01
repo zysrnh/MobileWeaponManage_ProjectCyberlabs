@@ -1,16 +1,15 @@
 import { Badge } from '@/Components/Badge';
-import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
     ArrowRightBoldDuotone,
+    CloseLinear,
     LayersBoldDuotone,
     MagnifierBoldDuotone,
-    RestartBoldDuotone,
 } from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface CategoryItem {
     id: number;
@@ -35,23 +34,28 @@ export default function CategoriesIndex({
     filters,
 }: CategoriesIndexProps) {
     const [search, setSearch] = useState(filters.search);
+    const isFirstRender = useRef(true);
 
-    const applySearch = (value: string) => {
-        router.get(
-            '/categories',
-            value.trim() ? { search: value.trim() } : {},
-            { preserveState: true, replace: true },
-        );
-    };
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        applySearch(search);
-    };
+        const timer = setTimeout(() => {
+            const trimmed = search.trim();
+            router.get(
+                '/categories',
+                trimmed ? { search: trimmed } : {},
+                { preserveState: true, preserveScroll: true, replace: true },
+            );
+        }, 220);
+
+        return () => clearTimeout(timer);
+    }, [search]);
 
     const handleReset = () => {
         setSearch('');
-        applySearch('');
     };
 
     return (
@@ -64,45 +68,31 @@ export default function CategoriesIndex({
                 </Badge>
             }
         >
-            {/* Search Filter */}
+            {/* Live Search Bar */}
             <Card className="animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px]">
-                <form
-                    onSubmit={handleSubmit}
-                    className="flex flex-col sm:flex-row sm:items-center gap-3"
-                >
-                    <div className="relative flex-1">
-                        <MagnifierBoldDuotone
-                            size={18}
-                            className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari nama kategori senjata..."
-                            className="w-full h-10 pl-10 pr-4 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
-                        />
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <Button type="submit" size="sm" className="h-10 px-5 rounded-[8px]">
-                            <MagnifierBoldDuotone size={16} />
-                            <span>Cari</span>
-                        </Button>
-                        {filters.search && (
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                size="sm"
-                                className="h-10 rounded-[8px]"
-                                onClick={handleReset}
-                            >
-                                <RestartBoldDuotone size={16} />
-                                <span>Reset</span>
-                            </Button>
-                        )}
-                    </div>
-                </form>
+                <div className="relative">
+                    <MagnifierBoldDuotone
+                        size={18}
+                        className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    />
+                    <input
+                        type="text"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Ketik untuk mencari kategori senjata..."
+                        className="w-full h-10 pl-10 pr-10 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
+                    />
+                    {search && (
+                        <button
+                            type="button"
+                            onClick={handleReset}
+                            aria-label="Hapus pencarian"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-navy cursor-pointer"
+                        >
+                            <CloseLinear size={16} />
+                        </button>
+                    )}
+                </div>
             </Card>
 
             {categories.length === 0 ? (

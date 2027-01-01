@@ -1,18 +1,18 @@
 import { Badge } from '@/Components/Badge';
-import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
+import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
     ArrowLeftBoldDuotone,
     ArrowRightBoldDuotone,
+    CloseLinear,
+    EyeBoldDuotone,
     GalleryBoldDuotone,
     MagnifierBoldDuotone,
-    RestartBoldDuotone,
-    EyeBoldDuotone,
 } from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
-import { FormEvent, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface WeaponItem {
     id: number;
@@ -85,33 +85,57 @@ function renderLinkContent(label: string) {
 export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIndexProps) {
     const [search, setSearch] = useState(filters.search);
     const [category, setCategory] = useState(filters.category);
+    const [previewOpen, setPreviewOpen] = useState(false);
 
-    const applyFilter = (nextSearch: string, nextCategory: string) => {
-        router.get(
-            '/weapons',
-            {
-                ...(nextSearch.trim() ? { search: nextSearch.trim() } : {}),
-                ...(nextCategory ? { category: nextCategory } : {}),
-            },
-            { preserveState: true, replace: true },
-        );
-    };
+    const searchBoxRef = useRef<HTMLDivElement>(null);
+    const isFirstRender = useRef(true);
 
-    const handleSearchSubmit = (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        applyFilter(search, category);
-    };
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
 
-    const handleCategoryChange = (slug: string) => {
-        setCategory(slug);
-        applyFilter(search, slug);
-    };
+        const timer = setTimeout(() => {
+            const trimmed = search.trim();
+            router.get(
+                '/weapons',
+                {
+                    ...(trimmed ? { search: trimmed } : {}),
+                    ...(category ? { category } : {}),
+                },
+                { preserveState: true, preserveScroll: true, replace: true },
+            );
+        }, 220);
+
+        return () => clearTimeout(timer);
+    }, [search, category]);
+
+    useEffect(() => {
+        const handleOutside = (event: MouseEvent) => {
+            if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+                setPreviewOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleOutside);
+        return () => document.removeEventListener('mousedown', handleOutside);
+    }, []);
 
     const handleReset = () => {
         setSearch('');
         setCategory('');
-        applyFilter('', '');
+        setPreviewOpen(false);
     };
+
+    const categoryOptions = [
+        { value: '', label: `Semua Kategori (${categories.length})` },
+        ...categories.map((cat) => ({
+            value: cat.slug,
+            label: `${cat.name} (${cat.weapons_count})`,
+        })),
+    ];
+
+    const showPreview = previewOpen && search.trim().length > 0;
 
     return (
         <AppLayout
@@ -123,13 +147,10 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                 </Badge>
             }
         >
-            {/* Filter Toolbar */}
-            <Card className="animate-fade-up mb-5 p-4 sm:p-5 rounded-[10px]">
-                <form
-                    onSubmit={handleSearchSubmit}
-                    className="flex flex-col md:flex-row md:items-center gap-3"
-                >
-                    <div className="relative flex-1">
+            {/* Live Search + Preview Dropdown + Custom Category Select */}
+            <Card className="animate-fade-up relative z-30 mb-5 p-4 sm:p-5 rounded-[10px]">
+                <div className="flex flex-col md:flex-row md:items-center gap-3">
+                    <div ref={searchBoxRef} className="relative flex-1">
                         <MagnifierBoldDuotone
                             size={18}
                             className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -137,45 +158,90 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                         <input
                             type="text"
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari nama senjata atau prefix..."
-                            className="w-full h-10 pl-10 pr-4 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
+                            onFocus={() => setPreviewOpen(true)}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPreviewOpen(true);
+                            }}
+                            placeholder="Ketik nama senjata atau prefix untuk mencari..."
+                            className="w-full h-10 pl-10 pr-10 rounded-[8px] bg-[#F6F8FA] border border-border text-[14px] text-navy placeholder-text-secondary/70 outline-none focus:border-navy-700 focus:bg-white transition-colors"
                         />
-                    </div>
-
-                    <select
-                        value={category}
-                        onChange={(e) => handleCategoryChange(e.target.value)}
-                        aria-label="Filter kategori"
-                        className="h-10 px-3.5 rounded-[8px] bg-[#F6F8FA] border border-border text-[13px] font-medium text-navy outline-none focus:border-navy-700 focus:bg-white md:w-72"
-                    >
-                        <option value="">Semua Kategori ({categories.length})</option>
-                        {categories.map((cat) => (
-                            <option key={cat.id} value={cat.slug}>
-                                {cat.name} ({cat.weapons_count})
-                            </option>
-                        ))}
-                    </select>
-
-                    <div className="flex items-center gap-2">
-                        <Button type="submit" size="sm" className="h-10 px-5 rounded-[8px]">
-                            <MagnifierBoldDuotone size={16} />
-                            <span>Cari</span>
-                        </Button>
-                        {(filters.search || filters.category) && (
-                            <Button
+                        {search && (
+                            <button
                                 type="button"
-                                variant="secondary"
-                                size="sm"
-                                className="h-10 rounded-[8px]"
-                                onClick={handleReset}
+                                onClick={() => setSearch('')}
+                                aria-label="Hapus pencarian"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-navy cursor-pointer"
                             >
-                                <RestartBoldDuotone size={16} />
-                                <span>Reset</span>
-                            </Button>
+                                <CloseLinear size={16} />
+                            </button>
+                        )}
+
+                        {/* Live Preview Card Dropdown */}
+                        {showPreview && (
+                            <div className="animate-dropdown-in absolute left-0 right-0 mt-1.5 rounded-[10px] bg-surface border border-border shadow-[var(--shadow-card-hover)] overflow-hidden z-40">
+                                <div className="px-3.5 py-2 bg-[#F6F8FA] border-b border-border flex items-center justify-between text-[11px] font-semibold text-text-secondary">
+                                    <span>Preview Hasil ({weapons.total})</span>
+                                    <span>Klik untuk buka detail</span>
+                                </div>
+
+                                {weapons.data.length === 0 ? (
+                                    <div className="px-4 py-4 text-[13px] text-text-secondary text-center">
+                                        Tidak ada senjata yang cocok dengan &ldquo;{search}&rdquo;.
+                                    </div>
+                                ) : (
+                                    <ul className="divide-y divide-border max-h-72 overflow-y-auto">
+                                        {weapons.data.slice(0, 5).map((item) => (
+                                            <li key={item.id}>
+                                                <Link
+                                                    href={`/weapons/${item.id}`}
+                                                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-[#F6F8FA] transition-colors"
+                                                >
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <div className="w-12 h-9 rounded-[6px] bg-[#F6F8FA] border border-border flex items-center justify-center p-1 shrink-0">
+                                                            {item.image_path ? (
+                                                                <img
+                                                                    src={item.image_path}
+                                                                    alt={item.name}
+                                                                    className="w-full h-full object-contain"
+                                                                />
+                                                            ) : (
+                                                                <GalleryBoldDuotone size={16} className="text-text-secondary/50" />
+                                                            )}
+                                                        </div>
+                                                        <div className="min-w-0">
+                                                            <div className="text-[13.5px] font-bold text-navy truncate">
+                                                                {item.name}
+                                                            </div>
+                                                            <div className="text-[11px] text-text-secondary truncate">
+                                                                {item.category.name} • <span className="font-mono">{item.code_prefix}</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-2 shrink-0">
+                                                        <Badge tone={item.units_count > 0 ? 'olive' : 'neutral'}>
+                                                            {item.units_count} unit
+                                                        </Badge>
+                                                        <ArrowRightBoldDuotone size={14} className="text-text-secondary" />
+                                                    </div>
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                            </div>
                         )}
                     </div>
-                </form>
+
+                    <SelectDropdown
+                        value={category}
+                        onChange={setCategory}
+                        options={categoryOptions}
+                        ariaLabel="Filter kategori"
+                        className="md:w-80"
+                    />
+                </div>
             </Card>
 
             {/* Grid Kartu Senjata */}
@@ -183,7 +249,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                 <Card className="animate-fade-up rounded-[10px]">
                     <EmptyState
                         title="Data senjata tidak ditemukan"
-                        description="Coba ubah kata kunci pencarian atau reset filter kategori."
+                        description="Coba ubah kata kunci pencarian atau pilih kategori lain."
                         actionLabel="Reset Filter"
                         onAction={handleReset}
                         icon={<MagnifierBoldDuotone size={22} />}
@@ -208,7 +274,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                     </span>
                                 </div>
 
-                                {/* Body: Left Details + Right Silhouette */}
+                                {/* Body */}
                                 <div className="p-4 flex-1 grid grid-cols-12 gap-3.5 items-stretch">
                                     <div className="col-span-7 flex flex-col justify-between space-y-3 min-w-0">
                                         <div>
