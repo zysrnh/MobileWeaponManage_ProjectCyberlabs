@@ -3,6 +3,7 @@ import { Button } from '@/Components/Button';
 import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { AppLayout } from '@/Layouts/AppLayout';
+import { GalleryBoldDuotone, MagnifierBoldDuotone } from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
 
@@ -107,17 +108,10 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                     className="flex flex-col md:flex-row md:items-center gap-3"
                 >
                     <div className="relative flex-1">
-                        <svg
-                            className="w-4 h-4 text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                        >
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
+                        <MagnifierBoldDuotone
+                            size={17}
+                            className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                        />
                         <input
                             type="text"
                             value={search}
@@ -168,12 +162,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                         description="Coba ubah kata kunci pencarian atau reset filter kategori."
                         actionLabel="Reset Filter"
                         onAction={handleReset}
-                        icon={
-                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-                                <circle cx="11" cy="11" r="8" />
-                                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                            </svg>
-                        }
+                        icon={<MagnifierBoldDuotone size={22} />}
                     />
                 </Card>
             ) : (
@@ -236,19 +225,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                                 loading="lazy"
                                             />
                                         ) : (
-                                            <svg
-                                                className="w-8 h-8 text-text-secondary/45"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.6"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                <circle cx="8.5" cy="8.5" r="1.5" />
-                                                <polyline points="21 15 16 10 5 21" />
-                                            </svg>
+                                            <GalleryBoldDuotone size={28} className="text-text-secondary/45" />
                                         )}
                                     </div>
                                 </div>

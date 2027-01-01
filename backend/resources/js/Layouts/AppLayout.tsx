@@ -1,4 +1,10 @@
 import { Button } from '@/Components/Button';
+import {
+    BellBoldDuotone,
+    CloseLinear,
+    HamburgerMenuBoldDuotone,
+    ShieldCheckBoldDuotone,
+} from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
 
@@ -66,18 +72,7 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                         <div className="h-[68px] flex items-center justify-between gap-4">
                             <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0">
                                 <div className="w-9 h-9 rounded-[12px] bg-navy-700 border border-white/10 flex items-center justify-center">
-                                    <svg
-                                        className="w-[18px] h-[18px] text-white"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <path d="M12 2L4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3z" />
-                                        <path d="M9 12l2 2 4-4" />
-                                    </svg>
+                                    <ShieldCheckBoldDuotone size={20} className="text-white" />
                                 </div>
                                 <span className="text-[16px] font-bold tracking-[-0.02em] text-white">
                                     ArmorySync
@@ -124,10 +119,7 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                                         aria-expanded={notifOpen}
                                         className="btn-press w-9 h-9 rounded-full bg-white/8 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-white/90 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                     >
-                                        <svg className="w-[16px] h-[16px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
-                                            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                                        </svg>
+                                        <BellBoldDuotone size={18} className="text-white/90" />
                                     </button>
 
                                     {notifOpen && (
@@ -169,16 +161,9 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                                     className="btn-press lg:hidden w-9 h-9 rounded-full bg-white/8 hover:bg-navy-700 border border-white/10 flex items-center justify-center text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 >
                                     {mobileMenuOpen ? (
-                                        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                                            <line x1="18" y1="6" x2="6" y2="18" />
-                                            <line x1="6" y1="6" x2="18" y2="18" />
-                                        </svg>
+                                        <CloseLinear size={18} />
                                     ) : (
-                                        <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                                            <line x1="4" y1="7" x2="20" y2="7" />
-                                            <line x1="4" y1="12" x2="20" y2="12" />
-                                            <line x1="4" y1="17" x2="20" y2="17" />
-                                        </svg>
+                                        <HamburgerMenuBoldDuotone size={18} />
                                     )}
                                 </button>
                             </div>

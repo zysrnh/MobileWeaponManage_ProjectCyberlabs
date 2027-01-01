@@ -4,6 +4,16 @@ import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { StatCard } from '@/Components/StatCard';
 import { AppLayout } from '@/Layouts/AppLayout';
+import {
+    BoxBoldDuotone,
+    CheckCircleBoldDuotone,
+    ClockCircleBoldDuotone,
+    FilterBoldDuotone,
+    LayersBoldDuotone,
+    Logout2BoldDuotone,
+    RefreshCircleBoldDuotone,
+    Widget2BoldDuotone,
+} from '@icons-d2/react';
 import { Link } from '@inertiajs/react';
 
 interface DashboardProps {
@@ -38,17 +48,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                 <>
                     <Link href="/categories">
                         <Button variant="header">
-                            <svg
-                                className="w-4 h-4 text-white/80"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
-                            </svg>
+                            <FilterBoldDuotone size={16} className="text-white/85" />
                             <span>Semua Kategori</span>
                         </Button>
                     </Link>
@@ -68,14 +68,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                     iconTone="navy"
                     className="animate-fade-up"
                     style={{ animationDelay: '0ms' }}
-                    icon={
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                            <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                            <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                            <rect x="14" y="14" width="7" height="7" rx="1.5" />
-                        </svg>
-                    }
+                    icon={<Widget2BoldDuotone size={22} />}
                 />
 
                 <StatCard
@@ -87,12 +80,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                     iconTone="olive"
                     className="animate-fade-up"
                     style={{ animationDelay: '40ms' }}
-                    icon={
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                            <polyline points="22 4 12 14.01 9 11.01" />
-                        </svg>
-                    }
+                    icon={<CheckCircleBoldDuotone size={22} />}
                 />
 
                 <StatCard
@@ -104,13 +92,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                     iconTone="steel"
                     className="animate-fade-up"
                     style={{ animationDelay: '80ms' }}
-                    icon={
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                    }
+                    icon={<Logout2BoldDuotone size={22} />}
                 />
 
                 <StatCard
@@ -119,13 +101,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                     iconTone="soft"
                     className="animate-fade-up"
                     style={{ animationDelay: '120ms' }}
-                    icon={
-                        <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                            <polyline points="23 4 23 10 17 10" />
-                            <polyline points="1 20 1 14 7 14" />
-                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
-                        </svg>
-                    }
+                    icon={<RefreshCircleBoldDuotone size={22} />}
                 />
             </section>
 
@@ -172,11 +148,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                             <EmptyState
                                 title="Belum ada data senjata"
                                 description="Mulai pendataan untuk melihat ringkasan stok per jenis."
-                                icon={
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                                    </svg>
-                                }
+                                icon={<BoxBoldDuotone size={22} />}
                             />
                         </div>
                     )}
@@ -202,12 +174,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                         <EmptyState
                             title="Belum ada transaksi"
                             description="Scan keluar dan masuk dari aplikasi petugas akan tampil di sini."
-                            icon={
-                                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <polyline points="12 6 12 12 16 14" />
-                                </svg>
-                            }
+                            icon={<ClockCircleBoldDuotone size={22} />}
                         />
                     </div>
                 </Card>
@@ -250,11 +217,7 @@ export default function Dashboard({ stats, topCategories }: DashboardProps) {
                             <EmptyState
                                 title="Belum ada kategori"
                                 description="Tambahkan kategori seperti JAT ORGANIK atau JAT PENDIDIKAN."
-                                icon={
-                                    <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M4 6h16M4 12h16M4 18h10" />
-                                    </svg>
-                                }
+                                icon={<LayersBoldDuotone size={22} />}
                             />
                         </div>
                     )}
