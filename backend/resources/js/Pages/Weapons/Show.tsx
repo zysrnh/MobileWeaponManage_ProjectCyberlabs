@@ -5,8 +5,8 @@ import { EmptyState } from '@/Components/EmptyState';
 import { QrCode } from '@/Components/QrCode';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
-    AltArrowLeftLinear,
-    AltArrowRightLinear,
+    ArrowLeftBoldDuotone,
+    ArrowRightBoldDuotone,
     BoxBoldDuotone,
     CheckCircleBoldDuotone,
     GalleryBoldDuotone,
@@ -67,17 +67,17 @@ interface WeaponDetailProps {
 function renderLinkContent(label: string) {
     if (label.includes('Previous')) {
         return (
-            <span className="inline-flex items-center gap-1">
-                <AltArrowLeftLinear size={14} />
+            <span className="inline-flex items-center gap-1.5">
+                <ArrowLeftBoldDuotone size={15} />
                 <span>Sebelumnya</span>
             </span>
         );
     }
     if (label.includes('Next')) {
         return (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1.5">
                 <span>Berikutnya</span>
-                <AltArrowRightLinear size={14} />
+                <ArrowRightBoldDuotone size={15} />
             </span>
         );
     }
@@ -122,7 +122,7 @@ export default function WeaponShow({ weapon, units, filters }: WeaponDetailProps
             actions={
                 <Link href="/weapons">
                     <Button variant="header" size="sm">
-                        <AltArrowLeftLinear size={16} />
+                        <ArrowLeftBoldDuotone size={16} />
                         <span>Kembali ke Data Senjata</span>
                     </Button>
                 </Link>

@@ -4,12 +4,12 @@ import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
-    AltArrowLeftLinear,
-    AltArrowRightLinear,
-    EyeBoldDuotone,
+    ArrowLeftBoldDuotone,
+    ArrowRightBoldDuotone,
     GalleryBoldDuotone,
     MagnifierBoldDuotone,
     RestartBoldDuotone,
+    EyeBoldDuotone,
 } from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
@@ -65,17 +65,17 @@ interface WeaponsIndexProps {
 function renderLinkContent(label: string) {
     if (label.includes('Previous')) {
         return (
-            <span className="inline-flex items-center gap-1">
-                <AltArrowLeftLinear size={14} />
+            <span className="inline-flex items-center gap-1.5">
+                <ArrowLeftBoldDuotone size={15} />
                 <span>Sebelumnya</span>
             </span>
         );
     }
     if (label.includes('Next')) {
         return (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1.5">
                 <span>Berikutnya</span>
-                <AltArrowRightLinear size={14} />
+                <ArrowRightBoldDuotone size={15} />
             </span>
         );
     }

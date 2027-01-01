@@ -4,7 +4,7 @@ import { Card } from '@/Components/Card';
 import { EmptyState } from '@/Components/EmptyState';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
-    AltArrowRightLinear,
+    ArrowRightBoldDuotone,
     LayersBoldDuotone,
     MagnifierBoldDuotone,
     RestartBoldDuotone,
@@ -145,7 +145,7 @@ export default function CategoriesIndex({
 
                                     <div className="flex items-center gap-3 shrink-0">
                                         <Badge tone="navy">{cat.weapons_count} jenis</Badge>
-                                        <AltArrowRightLinear size={16} className="text-text-secondary" />
+                                        <ArrowRightBoldDuotone size={16} className="text-text-secondary" />
                                     </div>
                                 </Link>
                             </li>
