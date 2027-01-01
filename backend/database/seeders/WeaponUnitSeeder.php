@@ -6,67 +6,79 @@ use App\Models\Weapon;
 use App\Models\WeaponHistory;
 use App\Models\WeaponUnit;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class WeaponUnitSeeder extends Seeder
 {
     /**
-     * Sampel stok awal untuk seluruh 85 jenis senjata.
-     * Menjaga unit yang sudah ada dan melengkapi jenis yang masih kosong.
+     * Seeder unit stok asli dari Daftar Nominatif B-16 PAL PUSDIKLATPASSUS TW IV TA 2026.
      */
-    private const CUSTOM_COUNTS = [
-        'PGC' => 6,
-        'SS2V4' => 4,
-        'CR816' => 3,
-    ];
-
     public function run(): void
     {
-        $weapons = Weapon::query()->orderBy('id')->get();
+        $jsonPath = database_path('seeders/data/b16_weapon_units.json');
+        if (! is_file($jsonPath)) {
+            $this->command?->warn("File {$jsonPath} tidak ditemukan.");
+            return;
+        }
+
+        $raw = json_decode((string) file_get_contents($jsonPath), true);
+        if (! is_array($raw) || $raw === []) {
+            return;
+        }
+
+        $weaponsByPrefix = Weapon::query()->pluck('id', 'code_prefix');
         $now = now();
 
-        foreach ($weapons as $index => $weapon) {
-            $targetCount = self::CUSTOM_COUNTS[$weapon->code_prefix] ?? 4;
+        DB::transaction(function () use ($raw, $weaponsByPrefix, $now) {
+            WeaponHistory::query()->delete();
+            WeaponUnit::query()->delete();
 
-            for ($i = 1; $i <= $targetCount; $i++) {
-                $code = sprintf('%s-%04d', $weapon->code_prefix, $i);
-                $isOut = ($i === $targetCount) && ($index % 4 === 0);
-                $status = $isOut ? WeaponUnit::STATUS_KELUAR : WeaponUnit::STATUS_TERSEDIA;
-
-                $unit = WeaponUnit::firstOrCreate(
-                    ['code' => $code],
-                    [
-                        'weapon_id' => $weapon->id,
-                        'status' => $status,
-                        'last_transaction_at' => $isOut ? $now->copy()->subHours(2) : $now->copy()->subDays(1),
-                    ],
-                );
-
-                if ($unit->wasRecentlyCreated) {
-                    WeaponHistory::query()->create([
-                        'weapon_id' => $weapon->id,
-                        'weapon_unit_id' => $unit->id,
-                        'unit_code' => $unit->code,
-                        'user_id' => null,
-                        'type' => WeaponHistory::TYPE_MASUK,
-                        'notes' => 'Pendataan awal stok (Seeder)',
-                        'occurred_at' => $now->copy()->subDays(1),
-                    ]);
-
-                    if ($isOut) {
-                        WeaponHistory::query()->create([
-                            'weapon_id' => $weapon->id,
-                            'weapon_unit_id' => $unit->id,
-                            'unit_code' => $unit->code,
-                            'user_id' => null,
-                            'type' => WeaponHistory::TYPE_PINJAM,
-                            'borrower_name' => 'Petugas Piket Gudang',
-                            'borrower_unit' => 'Pusdiklatpassus',
-                            'notes' => 'Peminjaman operasional (Seeder)',
-                            'occurred_at' => $now->copy()->subHours(2),
-                        ]);
-                    }
+            $unitRows = [];
+            foreach ($raw as $item) {
+                $weaponId = $weaponsByPrefix->get($item['prefix'] ?? '');
+                $code = trim((string) ($item['code'] ?? ''));
+                if (! $weaponId || $code === '') {
+                    continue;
                 }
+
+                $unitRows[] = [
+                    'weapon_id' => $weaponId,
+                    'code' => $code,
+                    'status' => WeaponUnit::STATUS_TERSEDIA,
+                    'last_transaction_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
-        }
+
+            foreach (array_chunk($unitRows, 500) as $chunk) {
+                WeaponUnit::query()->insert($chunk);
+            }
+
+            $insertedUnits = WeaponUnit::query()
+                ->orderBy('id')
+                ->get(['id', 'weapon_id', 'code']);
+
+            $historyRows = [];
+            foreach ($insertedUnits as $unit) {
+                $historyRows[] = [
+                    'weapon_id' => $unit->weapon_id,
+                    'weapon_unit_id' => $unit->id,
+                    'unit_code' => $unit->code,
+                    'user_id' => null,
+                    'type' => WeaponHistory::TYPE_MASUK,
+                    'borrower_name' => null,
+                    'borrower_unit' => null,
+                    'notes' => 'Pendataan awal B-16 PAL Pusdiklatpassus TW IV TA 2026',
+                    'occurred_at' => $now,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            foreach (array_chunk($historyRows, 500) as $chunk) {
+                WeaponHistory::query()->insert($chunk);
+            }
+        });
     }
 }
