@@ -102,7 +102,7 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
     return (
         <>
             <Head title={`${title} — ArmorySync`} />
-            <div className="app-print-shell min-h-screen pb-12">
+            <div className="app-print-shell min-h-screen pb-3">
                 <header className="app-print-header topbar">
                     <div className="wrap flex items-center justify-between gap-3 h-[72px]">
                         <Link href="/dashboard" className="brand">

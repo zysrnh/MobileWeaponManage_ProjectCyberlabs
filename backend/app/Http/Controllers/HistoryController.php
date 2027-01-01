@@ -51,7 +51,7 @@ class HistoryController extends Controller
         }
 
         $histories = $query
-            ->paginate(5)
+            ->paginate(7)
             ->withQueryString()
             ->through(fn (WeaponHistory $h) => [
                 'id' => $h->id,
