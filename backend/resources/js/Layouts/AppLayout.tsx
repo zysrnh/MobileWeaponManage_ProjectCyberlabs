@@ -3,6 +3,12 @@ import {
     BellBoldDuotone,
     CloseLinear,
     HamburgerMenuBoldDuotone,
+    Home2BoldDuotone,
+    QrCodeBoldDuotone,
+    ShieldBoldDuotone,
+    TagBoldDuotone,
+    TransferHorizontalBoldDuotone,
+    UploadBoldDuotone,
 } from '@icons-d2/react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ReactNode, useState } from 'react';
@@ -29,12 +35,12 @@ interface AppLayoutProps {
 }
 
 const NAV_ITEMS = [
-    { key: 'dashboard', label: 'Dashboard', href: '/dashboard' },
-    { key: 'weapons', label: 'Data Senjata', href: '/weapons' },
-    { key: 'categories', label: 'Kategori', href: '/categories' },
-    { key: 'input', label: 'Input Massal', href: null },
-    { key: 'qr', label: 'Cetak QR', href: null },
-    { key: 'transaksi', label: 'Transaksi', href: null },
+    { key: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: Home2BoldDuotone },
+    { key: 'weapons', label: 'Data Senjata', href: '/weapons', icon: ShieldBoldDuotone },
+    { key: 'categories', label: 'Kategori', href: '/categories', icon: TagBoldDuotone },
+    { key: 'input', label: 'Input Massal', href: null, icon: UploadBoldDuotone },
+    { key: 'qr', label: 'Cetak QR', href: null, icon: QrCodeBoldDuotone },
+    { key: 'transaksi', label: 'Transaksi', href: null, icon: TransferHorizontalBoldDuotone },
 ];
 
 export function AppLayout({ title, heading, actions, children }: AppLayoutProps) {
@@ -84,29 +90,32 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
 
                             {/* Desktop Pill Nav */}
                             <nav className="hidden lg:flex items-center gap-1 bg-white/6 p-1 rounded-full border border-white/10">
-                                {NAV_ITEMS.map((item) =>
-                                    item.href ? (
+                                {NAV_ITEMS.map((item) => {
+                                    const Icon = item.icon;
+                                    return item.href ? (
                                         <Link
                                             key={item.key}
                                             href={item.href}
-                                            className={`nav-pill px-4 py-1.5 rounded-full text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                                            className={`nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                                                 isActive(item.href)
                                                     ? 'bg-navy-700 text-white font-semibold'
-                                                    : 'text-white/70 hover:text-white hover:bg-white/6 font-medium'
+                                                    : 'text-white/75 hover:text-white hover:bg-white/6 font-medium'
                                             }`}
                                         >
-                                            {item.label}
+                                            <Icon size={16} />
+                                            <span>{item.label}</span>
                                         </Link>
                                     ) : (
                                         <span
                                             key={item.key}
                                             title="Segera hadir"
-                                            className="px-4 py-1.5 rounded-full text-[13px] font-medium text-white/35 cursor-not-allowed select-none"
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-medium text-white/35 cursor-not-allowed select-none"
                                         >
-                                            {item.label}
+                                            <Icon size={16} />
+                                            <span>{item.label}</span>
                                         </span>
-                                    ),
-                                )}
+                                    );
+                                })}
                             </nav>
 
                             {/* Right Actions */}
@@ -176,28 +185,31 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
                         {mobileMenuOpen && (
                             <div className="animate-dropdown-in lg:hidden pb-4 pt-2 border-t border-white/10">
                                 <div className="flex flex-wrap gap-2">
-                                    {NAV_ITEMS.map((item) =>
-                                        item.href ? (
+                                    {NAV_ITEMS.map((item) => {
+                                        const Icon = item.icon;
+                                        return item.href ? (
                                             <Link
                                                 key={item.key}
                                                 href={item.href}
-                                                className={`nav-pill px-4 py-1.5 rounded-full text-[13px] ${
+                                                className={`nav-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] ${
                                                     isActive(item.href)
                                                         ? 'bg-navy-700 text-white font-semibold'
                                                         : 'bg-white/6 text-white/75 hover:text-white hover:bg-white/10 font-medium'
                                                 }`}
                                             >
-                                                {item.label}
+                                                <Icon size={15} />
+                                                <span>{item.label}</span>
                                             </Link>
                                         ) : (
                                             <span
                                                 key={item.key}
-                                                className="px-4 py-1.5 rounded-full text-[13px] font-medium bg-white/4 text-white/35"
+                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white/4 text-white/35"
                                             >
-                                                {item.label}
+                                                <Icon size={15} />
+                                                <span>{item.label}</span>
                                             </span>
-                                        ),
-                                    )}
+                                        );
+                                    })}
                                 </div>
                                 <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between sm:hidden">
                                     <div className="flex items-center gap-2.5">

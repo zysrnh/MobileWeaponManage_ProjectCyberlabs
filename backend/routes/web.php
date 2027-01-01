@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\WeaponController;
 use App\Models\Category;
 use App\Models\Weapon;
+use App\Models\WeaponUnit;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -24,11 +25,15 @@ Route::middleware('auth')->group(function () {
             ->orderBy('id')
             ->get(['id', 'name', 'slug']);
 
+        $totalUnit = WeaponUnit::query()->count();
+        $tersedia = WeaponUnit::query()->where('status', WeaponUnit::STATUS_TERSEDIA)->count();
+        $sedangKeluar = WeaponUnit::query()->where('status', WeaponUnit::STATUS_KELUAR)->count();
+
         return Inertia::render('Dashboard', [
             'stats' => [
-                'totalUnit' => 0,
-                'tersedia' => 0,
-                'sedangKeluar' => 0,
+                'totalUnit' => $totalUnit,
+                'tersedia' => $tersedia,
+                'sedangKeluar' => $sedangKeluar,
                 'transaksiHariIni' => 0,
                 'jenisCount' => Weapon::query()->count(),
                 'kategoriCount' => $categories->count(),
@@ -39,6 +44,7 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
     Route::get('/weapons', [WeaponController::class, 'index'])->name('weapons.index');
+    Route::get('/weapons/{weapon}', [WeaponController::class, 'show'])->name('weapons.show');
     Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');

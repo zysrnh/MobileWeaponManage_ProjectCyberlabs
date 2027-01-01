@@ -6,8 +6,10 @@ import { AppLayout } from '@/Layouts/AppLayout';
 import {
     AltArrowLeftLinear,
     AltArrowRightLinear,
+    EyeBoldDuotone,
     GalleryBoldDuotone,
     MagnifierBoldDuotone,
+    RestartBoldDuotone,
 } from '@icons-d2/react';
 import { Link, router } from '@inertiajs/react';
 import { FormEvent, useState } from 'react';
@@ -18,6 +20,9 @@ interface WeaponItem {
     unit: string;
     code_prefix: string;
     image_path: string | null;
+    units_count: number;
+    available_units_count: number;
+    out_units_count: number;
     category: {
         id: number;
         name: string;
@@ -126,7 +131,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                 >
                     <div className="relative flex-1">
                         <MagnifierBoldDuotone
-                            size={17}
+                            size={18}
                             className="text-text-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                         />
                         <input
@@ -154,7 +159,8 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
 
                     <div className="flex items-center gap-2">
                         <Button type="submit" size="sm" className="h-10 px-5 rounded-[8px]">
-                            Cari
+                            <MagnifierBoldDuotone size={16} />
+                            <span>Cari</span>
                         </Button>
                         {(filters.search || filters.category) && (
                             <Button
@@ -164,7 +170,8 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                 className="h-10 rounded-[8px]"
                                 onClick={handleReset}
                             >
-                                Reset
+                                <RestartBoldDuotone size={16} />
+                                <span>Reset</span>
                             </Button>
                         )}
                     </div>
@@ -191,7 +198,7 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                 className="animate-fade-up card-interactive bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] overflow-hidden flex flex-col"
                                 style={{ animationDelay: `${Math.min(index * 25, 220)}ms` }}
                             >
-                                {/* Header Strip (no ID-CARD chip) */}
+                                {/* Header Strip */}
                                 <div className="bg-navy text-white px-4 py-2 flex items-center justify-between gap-2">
                                     <span className="text-[11px] font-medium text-white/85 truncate">
                                         {weapon.category.name}
@@ -245,6 +252,27 @@ export default function WeaponsIndex({ weapons, categories, filters }: WeaponsIn
                                             <GalleryBoldDuotone size={28} className="text-text-secondary/45" />
                                         )}
                                     </div>
+                                </div>
+
+                                {/* Footer Action Bar */}
+                                <div className="px-4 py-2.5 bg-[#F6F8FA] border-t border-border flex items-center justify-between gap-2">
+                                    <span className="text-[12px] font-medium text-text-secondary tabular-nums">
+                                        {weapon.units_count > 0 ? (
+                                            <>
+                                                <strong className="text-navy">{weapon.units_count}</strong> unit terdaftar
+                                            </>
+                                        ) : (
+                                            'Belum ada unit'
+                                        )}
+                                    </span>
+
+                                    <Link
+                                        href={`/weapons/${weapon.id}`}
+                                        className="btn-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-navy hover:bg-navy-700 text-white text-[12px] font-semibold"
+                                    >
+                                        <EyeBoldDuotone size={15} />
+                                        <span>Detail &amp; Stok</span>
+                                    </Link>
                                 </div>
                             </article>
                         ))}
