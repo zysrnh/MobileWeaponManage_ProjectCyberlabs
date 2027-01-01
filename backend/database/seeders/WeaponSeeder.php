@@ -154,6 +154,7 @@ class WeaponSeeder extends Seeder
                     'name' => $weaponName,
                     'unit' => $unit,
                     'qr_code' => $qrCode,
+                    'image_path' => "/images/weapons/{$prefix}.png",
                 ],
             );
         }
