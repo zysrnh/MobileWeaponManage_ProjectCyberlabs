@@ -201,12 +201,19 @@ export default function WeaponStock({ weapon, units, existingCodes }: StockProps
             title={`Kelola Stok — ${weapon.name}`}
             heading={`Kelola Stok: ${weapon.name}`}
             actions={
-                <Link href={`/weapons/${weapon.id}`}>
-                    <Button variant="header" size="sm">
-                        <ArrowLeftBoldDuotone size={16} />
-                        <span>Kembali ke Detail</span>
-                    </Button>
-                </Link>
+                <>
+                    <Link href="/stock">
+                        <Button variant="header" size="sm">
+                            <span>Pilih Senjata Lain</span>
+                        </Button>
+                    </Link>
+                    <Link href={`/weapons/${weapon.id}`}>
+                        <Button variant="header" size="sm">
+                            <ArrowLeftBoldDuotone size={16} />
+                            <span>Kembali ke Detail</span>
+                        </Button>
+                    </Link>
+                </>
             }
         >
             {/* Feedback Banner */}

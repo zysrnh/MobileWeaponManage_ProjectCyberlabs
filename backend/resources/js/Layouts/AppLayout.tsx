@@ -1,6 +1,7 @@
 import { Button } from '@/Components/Button';
 import {
     BellBoldDuotone,
+    BoxBoldDuotone,
     ClockCircleBoldDuotone,
     CloseLinear,
     HamburgerMenuBoldDuotone,
@@ -37,6 +38,7 @@ const NAV_ITEMS = [
     { key: 'dashboard', label: 'Dashboard', href: '/dashboard', icon: Home2BoldDuotone },
     { key: 'weapons', label: 'Data Senjata', href: '/weapons', icon: ShieldBoldDuotone },
     { key: 'categories', label: 'Kategori', href: '/categories', icon: TagBoldDuotone },
+    { key: 'stock', label: 'Kelola Stok', href: '/stock', icon: BoxBoldDuotone },
     { key: 'qr', label: 'Cetak QR', href: '/qr-print', icon: QrCodeBoldDuotone },
     { key: 'history', label: 'History', href: '/history', icon: ClockCircleBoldDuotone },
 ];
@@ -61,6 +63,15 @@ export function AppLayout({ title, heading, actions, children }: AppLayoutProps)
 
     const isActive = (href: string | null) => {
         if (!href) return false;
+        if (href === '/stock') {
+            return currentUrl === '/stock' || /^\/weapons\/\d+\/stock$/.test(currentUrl);
+        }
+        if (href === '/weapons') {
+            return (
+                (currentUrl === '/weapons' || currentUrl.startsWith('/weapons/')) &&
+                !/^\/weapons\/\d+\/stock$/.test(currentUrl)
+            );
+        }
         return currentUrl === href || currentUrl.startsWith(`${href}/`);
     };
 

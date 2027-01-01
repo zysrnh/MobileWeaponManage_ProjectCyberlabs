@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
     })->name('dashboard');
 
     Route::get('/weapons', [WeaponController::class, 'index'])->name('weapons.index');
+    Route::get('/stock', [WeaponController::class, 'stockPicker'])->name('stock.index');
     Route::get('/weapons/{weapon}', [WeaponController::class, 'show'])->name('weapons.show');
     Route::get('/weapons/{weapon}/stock', [WeaponController::class, 'stock'])->name('weapons.stock');
     Route::post('/weapons/{weapon}/units', [WeaponController::class, 'storeUnits'])->name('weapons.units.store');

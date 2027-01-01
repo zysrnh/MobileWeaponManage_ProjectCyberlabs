@@ -129,6 +129,25 @@ class WeaponController extends Controller
         ]);
     }
 
+    public function stockPicker(): Response
+    {
+        $categories = Category::query()
+            ->withCount('weapons')
+            ->orderBy('id')
+            ->get(['id', 'name', 'slug']);
+
+        $weapons = Weapon::query()
+            ->with('category:id,name,slug')
+            ->withCount('units')
+            ->orderBy('id')
+            ->get(['id', 'category_id', 'name', 'unit', 'code_prefix', 'image_path']);
+
+        return Inertia::render('Weapons/StockPicker', [
+            'categories' => $categories,
+            'weapons' => $weapons,
+        ]);
+    }
+
     public function stock(Weapon $weapon): Response
     {
         $weapon->load('category:id,name,slug');
