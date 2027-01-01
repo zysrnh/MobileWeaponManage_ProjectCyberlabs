@@ -136,6 +136,19 @@ Implementasi saat ini sudah punya fondasi yang tepat: navy header, max-width 128
 
 ## 7. Component rules
 
+### Icon system — mandatory
+
+Semua icon UI wajib menggunakan **`@icons-d2/react`** dari [icons-d2](https://github.com/godwin159/icons-d2). Ini menjadi satu-satunya icon library untuk project agar stroke, visual weight, dan alignment tetap konsisten.
+
+- Jangan menambahkan Lucide, Heroicons, React Icons, Font Awesome, emoji, atau inline SVG sebagai pengganti icon UI.
+- Pilih varian icon dari keluarga yang sama; default project adalah **Solar / Line Duotone** atau varian yang paling dekat dengan icon yang sudah ada.
+- Untuk UI utama, gunakan satu visual weight yang konsisten: **Bold Duotone** untuk navigation, KPI, dan action yang terlihat; **Linear** hanya untuk close, chevron, dan utility yang memang membutuhkan bentuk ringan. Jangan mencampur keduanya dalam satu kelompok tombol.
+- Gunakan ukuran 16px untuk navigation/table action, 18–20px untuk button, dan 24px atau lebih untuk empty state/KPI.
+- Semua icon di dalam button atau nav harus memakai wrapper `inline-flex items-center justify-center`, `shrink-0`, dan ukuran eksplisit agar optical alignment tidak berubah-ubah.
+- Icon-only button wajib punya `aria-label`, tooltip bila konteksnya tidak jelas, dan target minimum 44×44px.
+- Icon dekoratif diberi `aria-hidden="true"`; icon yang membawa makna tidak boleh menjadi satu-satunya penyampai status.
+- Bila icon yang dibutuhkan belum tersedia, cari padanan terdekat di `@icons-d2/react` terlebih dahulu sebelum membuat asset baru.
+
 ### Buttons
 
 - Primary: orange background, `ink` text, uppercase hanya untuk CTA pendek.
@@ -209,7 +222,7 @@ Timeline atau table dengan timestamp, aktor, item, aksi, dan perubahan jumlah. G
 - Semua action tersedia melalui keyboard.
 - Uji responsive pada 375px, 768px, 1024px, dan 1440px.
 - Pastikan gambar memiliki dimensi/aspect-ratio agar tidak menyebabkan layout shift.
-- Jangan gunakan emoji sebagai icon UI; gunakan SVG icon yang konsisten.
+- Jangan gunakan emoji sebagai icon UI; gunakan icon dari `@icons-d2/react` secara konsisten.
 
 ## 11. Implementation notes
 

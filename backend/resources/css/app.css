@@ -155,4 +155,9 @@ body {
         break-inside: avoid;
         page-break-inside: avoid;
     }
+
+    .qr-page-break {
+        break-before: page;
+        page-break-before: always;
+    }
 }

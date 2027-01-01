@@ -3,59 +3,69 @@
 namespace Database\Seeders;
 
 use App\Models\Weapon;
+use App\Models\WeaponHistory;
 use App\Models\WeaponUnit;
 use Illuminate\Database\Seeder;
 
 class WeaponUnitSeeder extends Seeder
 {
     /**
-     * Sampel awal stok beberapa unit per jenis senjata.
-     * Setiap unit memiliki kode unik (yang menjadi isi QR Code).
+     * Sampel stok awal untuk seluruh 85 jenis senjata.
+     * Menjaga unit yang sudah ada dan melengkapi jenis yang masih kosong.
      */
-    private const SAMPLES = [
-        'PGC' => [
-            ['PGC-0001', WeaponUnit::STATUS_TERSEDIA],
-            ['PGC-0002', WeaponUnit::STATUS_TERSEDIA],
-            ['PGC-0003', WeaponUnit::STATUS_TERSEDIA],
-            ['PGC-0004', WeaponUnit::STATUS_TERSEDIA],
-            ['PGC-0005', WeaponUnit::STATUS_TERSEDIA],
-            ['PGC-0006', WeaponUnit::STATUS_KELUAR],
-        ],
-        'SS2V4' => [
-            ['SS2V4-0001', WeaponUnit::STATUS_TERSEDIA],
-            ['SS2V4-0002', WeaponUnit::STATUS_TERSEDIA],
-            ['SS2V4-0003', WeaponUnit::STATUS_TERSEDIA],
-            ['SS2V4-0004', WeaponUnit::STATUS_KELUAR],
-        ],
-        'CR816' => [
-            ['CR816-0001', WeaponUnit::STATUS_TERSEDIA],
-            ['CR816-0002', WeaponUnit::STATUS_TERSEDIA],
-            ['CR816-0003', WeaponUnit::STATUS_TERSEDIA],
-        ],
+    private const CUSTOM_COUNTS = [
+        'PGC' => 6,
+        'SS2V4' => 4,
+        'CR816' => 3,
     ];
 
     public function run(): void
     {
-        $weaponsByPrefix = Weapon::query()
-            ->whereIn('code_prefix', array_keys(self::SAMPLES))
-            ->get()
-            ->keyBy('code_prefix');
+        $weapons = Weapon::query()->orderBy('id')->get();
+        $now = now();
 
-        foreach (self::SAMPLES as $prefix => $units) {
-            $weapon = $weaponsByPrefix->get($prefix);
-            if (! $weapon) {
-                continue;
-            }
+        foreach ($weapons as $index => $weapon) {
+            $targetCount = self::CUSTOM_COUNTS[$weapon->code_prefix] ?? 4;
 
-            foreach ($units as [$code, $status]) {
-                WeaponUnit::updateOrCreate(
+            for ($i = 1; $i <= $targetCount; $i++) {
+                $code = sprintf('%s-%04d', $weapon->code_prefix, $i);
+                $isOut = ($i === $targetCount) && ($index % 4 === 0);
+                $status = $isOut ? WeaponUnit::STATUS_KELUAR : WeaponUnit::STATUS_TERSEDIA;
+
+                $unit = WeaponUnit::firstOrCreate(
                     ['code' => $code],
                     [
                         'weapon_id' => $weapon->id,
                         'status' => $status,
-                        'last_transaction_at' => $status === WeaponUnit::STATUS_KELUAR ? now()->subHours(2) : null,
+                        'last_transaction_at' => $isOut ? $now->copy()->subHours(2) : $now->copy()->subDays(1),
                     ],
                 );
+
+                if ($unit->wasRecentlyCreated) {
+                    WeaponHistory::query()->create([
+                        'weapon_id' => $weapon->id,
+                        'weapon_unit_id' => $unit->id,
+                        'unit_code' => $unit->code,
+                        'user_id' => null,
+                        'type' => WeaponHistory::TYPE_MASUK,
+                        'notes' => 'Pendataan awal stok (Seeder)',
+                        'occurred_at' => $now->copy()->subDays(1),
+                    ]);
+
+                    if ($isOut) {
+                        WeaponHistory::query()->create([
+                            'weapon_id' => $weapon->id,
+                            'weapon_unit_id' => $unit->id,
+                            'unit_code' => $unit->code,
+                            'user_id' => null,
+                            'type' => WeaponHistory::TYPE_PINJAM,
+                            'borrower_name' => 'Petugas Piket Gudang',
+                            'borrower_unit' => 'Pusdiklatpassus',
+                            'notes' => 'Peminjaman operasional (Seeder)',
+                            'occurred_at' => $now->copy()->subHours(2),
+                        ]);
+                    }
+                }
             }
         }
     }
