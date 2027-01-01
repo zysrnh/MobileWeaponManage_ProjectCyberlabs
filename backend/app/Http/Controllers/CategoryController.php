@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Weapon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,12 +18,19 @@ class CategoryController extends Controller
             ->withCount('weapons')
             ->when($search !== '', fn ($q) => $q->where('name', 'like', "%{$search}%"))
             ->orderBy('id')
-            ->get(['id', 'name', 'slug']);
+            ->paginate(8)
+            ->withQueryString()
+            ->through(fn (Category $cat) => [
+                'id' => $cat->id,
+                'name' => $cat->name,
+                'slug' => $cat->slug,
+                'weapons_count' => $cat->weapons_count,
+            ]);
 
         return Inertia::render('Categories/Index', [
             'categories' => $categories,
             'totalCategories' => Category::query()->count(),
-            'totalWeapons' => $categories->sum('weapons_count'),
+            'totalWeapons' => Weapon::query()->count(),
             'filters' => [
                 'search' => $search,
             ],

@@ -5,6 +5,8 @@ import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
     AddCircleBoldDuotone,
+    ArrowLeftBoldDuotone,
+    ArrowRightBoldDuotone,
     BoxBoldDuotone,
     CloseLinear,
     GalleryBoldDuotone,
@@ -44,7 +46,10 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
     const [search, setSearch] = useState('');
     const [categoryFilter, setCategoryFilter] = useState('');
     const [previewOpen, setPreviewOpen] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
     const searchBoxRef = useRef<HTMLDivElement>(null);
+
+    const perPage = 12;
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -70,6 +75,17 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
             );
         });
     }, [weapons, search, categoryFilter]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredWeapons.length / perPage));
+    const safePage = Math.min(currentPage, totalPages);
+    const paginatedWeapons = useMemo(() => {
+        const start = (safePage - 1) * perPage;
+        return filteredWeapons.slice(start, start + perPage);
+    }, [filteredWeapons, safePage]);
+
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [search, categoryFilter]);
 
     const totalUnits = useMemo(
         () => weapons.reduce((acc, w) => acc + w.units_count, 0),
@@ -212,54 +228,112 @@ export default function StockPicker({ categories, weapons }: StockPickerProps) {
                     />
                 </Card>
             ) : (
-                <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {filteredWeapons.map((weapon) => (
-                        <Link
-                            key={weapon.id}
-                            href={`/weapons/${weapon.id}/stock`}
-                            className="card-interactive bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] p-4 flex items-center gap-3.5 hover:border-navy-700"
-                        >
-                            <div className="w-20 h-16 rounded-[6px] bg-[#F6F8FA] border border-border p-1.5 flex items-center justify-center shrink-0">
-                                {weapon.image_path ? (
-                                    <img
-                                        src={weapon.image_path}
-                                        alt={weapon.name}
-                                        className="max-h-12 w-full object-contain"
-                                        loading="lazy"
-                                    />
-                                ) : (
-                                    <GalleryBoldDuotone
-                                        size={22}
-                                        className="text-text-secondary/45"
-                                    />
-                                )}
-                            </div>
+                <>
+                    <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+                        {paginatedWeapons.map((weapon) => (
+                            <Link
+                                key={weapon.id}
+                                href={`/weapons/${weapon.id}/stock`}
+                                className="card-interactive bg-surface rounded-[8px] border border-border shadow-[var(--shadow-card)] p-3.5 flex items-center gap-3 hover:border-navy-700"
+                            >
+                                <div className="w-16 h-14 rounded-[6px] bg-[#F6F8FA] border border-border p-1.5 flex items-center justify-center shrink-0">
+                                    {weapon.image_path ? (
+                                        <img
+                                            src={weapon.image_path}
+                                            alt={weapon.name}
+                                            className="max-h-11 w-full object-contain"
+                                            loading="lazy"
+                                        />
+                                    ) : (
+                                        <GalleryBoldDuotone
+                                            size={20}
+                                            className="text-text-secondary/45"
+                                        />
+                                    )}
+                                </div>
 
-                            <div className="min-w-0 flex-1">
-                                <div className="text-[11px] font-medium text-text-secondary truncate">
-                                    {weapon.category.name}
-                                </div>
-                                <div className="text-[14.5px] font-bold text-navy truncate">
-                                    {weapon.name}
-                                </div>
-                                <div className="mt-1.5 flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="font-mono text-[11px] font-bold text-navy-700 bg-[#EEF2F5] px-1.5 py-0.5 rounded-[4px]">
-                                            {weapon.code_prefix}
-                                        </span>
-                                        <span className="text-[11.5px] font-semibold text-text-secondary tabular-nums">
-                                            {weapon.units_count} {weapon.unit}
+                                <div className="min-w-0 flex-1">
+                                    <div className="text-[10.5px] font-medium text-text-secondary truncate">
+                                        {weapon.category.name}
+                                    </div>
+                                    <div className="text-[13.5px] font-bold text-navy truncate">
+                                        {weapon.name}
+                                    </div>
+                                    <div className="mt-1 flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="font-mono text-[10.5px] font-bold text-navy-700 bg-[#EEF2F5] px-1.5 py-0.5 rounded-[4px]">
+                                                {weapon.code_prefix}
+                                            </span>
+                                            <span className="text-[11px] font-semibold text-text-secondary tabular-nums">
+                                                {weapon.units_count} {weapon.unit}
+                                            </span>
+                                        </div>
+                                        <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-olive shrink-0">
+                                            <AddCircleBoldDuotone size={14} />
+                                            <span>Kelola</span>
                                         </span>
                                     </div>
-                                    <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-olive shrink-0">
-                                        <AddCircleBoldDuotone size={15} />
-                                        <span>Input / Kelola</span>
-                                    </span>
                                 </div>
+                            </Link>
+                        ))}
+                    </section>
+
+                    {totalPages > 1 && (
+                        <nav
+                            aria-label="Pagination"
+                            className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-border rounded-[8px] px-4 py-2.5 shadow-[var(--shadow-card)]"
+                        >
+                            <p className="text-[13px] text-text-secondary tabular-nums">
+                                Menampilkan{' '}
+                                <span className="font-semibold text-navy">
+                                    {(safePage - 1) * perPage + 1}
+                                </span>
+                                {' '}–{' '}
+                                <span className="font-semibold text-navy">
+                                    {Math.min(safePage * perPage, filteredWeapons.length)}
+                                </span>{' '}
+                                dari <span className="font-semibold text-navy">{filteredWeapons.length}</span> senjata
+                            </p>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                    type="button"
+                                    disabled={safePage <= 1}
+                                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                                    className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border border-border bg-surface text-navy hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    <ArrowLeftBoldDuotone size={15} />
+                                    <span>Sebelumnya</span>
+                                </button>
+
+                                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                                    <button
+                                        key={pageNum}
+                                        type="button"
+                                        onClick={() => setCurrentPage(pageNum)}
+                                        className={`px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border tabular-nums cursor-pointer ${
+                                            pageNum === safePage
+                                                ? 'bg-navy text-white border-navy'
+                                                : 'bg-surface text-navy border-border hover:bg-bg'
+                                        }`}
+                                    >
+                                        {pageNum}
+                                    </button>
+                                ))}
+
+                                <button
+                                    type="button"
+                                    disabled={safePage >= totalPages}
+                                    onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                                    className="px-3 py-1.5 rounded-[6px] text-[12.5px] font-semibold border border-border bg-surface text-navy hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1.5 cursor-pointer"
+                                >
+                                    <span>Berikutnya</span>
+                                    <ArrowRightBoldDuotone size={15} />
+                                </button>
                             </div>
-                        </Link>
-                    ))}
-                </section>
+                        </nav>
+                    )}
+                </>
             )}
         </AppLayout>
     );

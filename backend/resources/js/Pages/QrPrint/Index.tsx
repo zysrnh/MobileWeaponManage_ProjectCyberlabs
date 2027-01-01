@@ -6,6 +6,8 @@ import { QrCode } from '@/Components/QrCode';
 import { SelectDropdown } from '@/Components/SelectDropdown';
 import { AppLayout } from '@/Layouts/AppLayout';
 import {
+    ArrowLeftBoldDuotone,
+    ArrowRightBoldDuotone,
     CheckCircleBoldDuotone,
     CloseLinear,
     GalleryBoldDuotone,
@@ -102,7 +104,10 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
     const [selectedUnitIds, setSelectedUnitIds] = useState<number[]>([]);
     const [enabledSizes, setEnabledSizes] = useState<LabelSizeKey[]>(['L', 'M', 'S']);
     const [previewOpen, setPreviewOpen] = useState(false);
+    const [weaponPage, setWeaponPage] = useState(1);
     const searchBoxRef = useRef<HTMLDivElement>(null);
+
+    const weaponsPerPage = 8;
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -133,6 +138,17 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
             );
         });
     }, [weapons, weaponSearch, weaponCategoryFilter]);
+
+    const totalWeaponPages = Math.max(1, Math.ceil(filteredWeapons.length / weaponsPerPage));
+    const safeWeaponPage = Math.min(weaponPage, totalWeaponPages);
+    const paginatedWeapons = useMemo(() => {
+        const start = (safeWeaponPage - 1) * weaponsPerPage;
+        return filteredWeapons.slice(start, start + weaponsPerPage);
+    }, [filteredWeapons, safeWeaponPage]);
+
+    useEffect(() => {
+        setWeaponPage(1);
+    }, [weaponSearch, weaponCategoryFilter]);
 
     const selectedWeapon = useMemo(
         () => weapons.find((w) => w.id === selection.weapon_id) ?? null,
@@ -427,9 +443,9 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                             />
                         </div>
 
-                        {/* Tampilkan daftar senjata terlebih dahulu */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[340px] overflow-y-auto pr-1">
-                            {filteredWeapons.map((w) => {
+                        {/* Tampilkan daftar senjata terlebih dahulu (8 per halaman agar pas 1 layar) */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            {paginatedWeapons.map((w) => {
                                 const isSelected = w.id === selection.weapon_id;
                                 return (
                                     <button
@@ -482,6 +498,49 @@ export default function QrPrintIndex({ categories, weapons, units, selection }: 
                                 );
                             })}
                         </div>
+
+                        {totalWeaponPages > 1 && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px]">
+                                <span className="text-text-secondary tabular-nums">
+                                    Halaman <strong className="text-navy">{safeWeaponPage}</strong> dari{' '}
+                                    <strong className="text-navy">{totalWeaponPages}</strong> ({filteredWeapons.length} senjata)
+                                </span>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        type="button"
+                                        disabled={safeWeaponPage <= 1}
+                                        onClick={() => setWeaponPage((p) => Math.max(1, p - 1))}
+                                        className="px-2.5 py-1 rounded-[6px] border border-border bg-white text-navy font-semibold hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                        <ArrowLeftBoldDuotone size={13} />
+                                        <span>Prev</span>
+                                    </button>
+                                    {Array.from({ length: totalWeaponPages }, (_, i) => i + 1).map((p) => (
+                                        <button
+                                            key={p}
+                                            type="button"
+                                            onClick={() => setWeaponPage(p)}
+                                            className={`px-2.5 py-1 rounded-[6px] border font-semibold tabular-nums cursor-pointer ${
+                                                p === safeWeaponPage
+                                                    ? 'bg-navy text-white border-navy'
+                                                    : 'bg-white text-navy border-border hover:bg-bg'
+                                            }`}
+                                        >
+                                            {p}
+                                        </button>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        disabled={safeWeaponPage >= totalWeaponPages}
+                                        onClick={() => setWeaponPage((p) => Math.min(totalWeaponPages, p + 1))}
+                                        className="px-2.5 py-1 rounded-[6px] border border-border bg-white text-navy font-semibold hover:bg-bg disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
+                                    >
+                                        <span>Next</span>
+                                        <ArrowRightBoldDuotone size={13} />
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 
